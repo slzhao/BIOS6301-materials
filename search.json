@@ -7095,7 +7095,7 @@
     "href": "course/session15/slides.html#references",
     "title": "Resampling: Bootstrap and Permutation",
     "section": "References",
-    "text": "References\n\nDESeq2 analysis and diagnostics\nR bootstrap implementation\nR bootstrap confidence intervals\nConfidence interval interpretation (NIST)\nJackknife estimates (SAS)"
+    "text": "References\n\nDESeq2 analysis and diagnostics\nExact and asymptotically robust permutation tests\nR bootstrap implementation\nR bootstrap confidence intervals\nConfidence interval interpretation (NIST)\nJackknife estimates (SAS)"
   },
   {
     "objectID": "course/session15/slides.html#summary",
@@ -7376,6 +7376,27 @@
     "title": "Resampling: Bootstrap and Permutation",
     "section": "RNA-seq project: are the DE results stable?",
     "text": "RNA-seq project: are the DE results stable?\nExample: bulk RNA-seq with 6 independent biological samples per condition. Run DESeq2 with an appropriate design, then distinguish these questions:\n\n\n\n\n\n\n\nQuestion\nPossible additional check\n\n\n\n\nDo fold-change directions and gene rankings persist?\nBootstrap whole biological samples within conditions and refit\n\n\nDoes one sample drive a finding?\nExamine influence and leave-one-sample-out sensitivity\n\n\nWhat results arise under no condition association?\nPermute condition labels only when the design justifies it, then refit\n\n\n\nKeep each sample’s whole gene-count column and metadata together. Preserve pairs and batches. Do not resample genes or individual cells as independent donors.\nReport stability separately from DESeq2’s adjusted p-values. A gene selected in 80% of resamples does not have an 80% probability of being truly DE. With few biological replicates, resampling cannot replace independent validation."
+  },
+  {
+    "objectID": "course/session15/slides.html#the-general-principle-flexible-statistic-justified-shuffle",
+    "href": "course/session15/slides.html#the-general-principle-flexible-statistic-justified-shuffle",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "The general principle: flexible statistic, justified shuffle",
+    "text": "The general principle: flexible statistic, justified shuffle\nWe can calculate a permutation distribution for almost any statistic. Whether it gives a valid p-value depends on whether the shuffle represents the intended null hypothesis.\nThe statistic could be a mean difference, a difference in upper percentiles, or a score from a more complicated analysis. We recompute it after every shuffle.\n\n\n\n\n\n\n\nWhat can change?\nWhat must remain justified?\n\n\n\n\nThe statistic used to summarize a difference\nThe null hypothesis and the allowed reassignments\n\n\nA simple calculation or a fitted analysis\nThe sampling unit, pairing, and other design restrictions\n\n\n\nA permutation test is a formal test. Randomization or exchangeability supplies its justification. Equality of one summary alone may not permit label shuffling.\nPrespecify the statistic. Repeat any label-dependent fitting or selection inside each permutation."
+  },
+  {
+    "objectID": "course/session15/slides.html#example-recovery-time-for-patients-who-recover-slowly",
+    "href": "course/session15/slides.html#example-recovery-time-for-patients-who-recover-slowly",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "Example: recovery time for patients who recover slowly",
+    "text": "Example: recovery time for patients who recover slowly\nA trial randomly assigns 40 patients to each of two care protocols. All recovery times are observed. There is no censoring in this example.\nThe clinical question concerns slow recovery, so prespecify the 90th percentile: the time by which roughly 90% of patients have recovered.\n\n\n\nSynthetic teaching data\n90th percentile of recovery time\n\n\n\n\nStandard protocol\n14.45 days\n\n\nNew protocol\n14.48 days\n\n\n\nOur statistic is new minus standard: 0.03 days. A negative value favors faster recovery.\nThese synthetic times use a log-normal model to illustrate positive, right-skewed data. The 90th percentile describes patient outcomes, not a confidence level."
+  },
+  {
+    "objectID": "course/session15/slides.html#same-permutation-logic-a-different-statistic",
+    "href": "course/session15/slides.html#same-permutation-logic-a-different-statistic",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "Same permutation logic, a different statistic",
+    "text": "Same permutation logic, a different statistic\nSharp null: the protocol changes no patient’s recovery time. Complete randomization permits reassigning the 40 new and 40 standard labels.\n\nKeep each patient’s recovery time fixed and shuffle protocol labels.\nRecalculate each group’s 90th percentile and their difference.\nRepeat 9,999 times and count differences at least as far from zero as observed.\n\nIn our executed example, 9404 shuffled differences are at least as extreme. The two-sided adjusted p-value is (9404 + 1) / 10,000 = 0.9405.\nThis gives little evidence against the null. It does not establish equivalence.\nWe used the same test-building steps as for a mean difference, without deriving a new reference-distribution formula for the 90th-percentile difference.\nThe justification comes from randomization and the sharp null. For observational groups, equality of their 90th percentiles alone would not justify this shuffle."
   },
   {
     "objectID": "course/session14/index.html",
