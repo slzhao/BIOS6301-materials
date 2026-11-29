@@ -503,6 +503,7 @@ Department of Biostatistics, Vanderbilt University Medical Center
 <div style="font-size:24px">
 <p>Source: <a href="https://stat.ethz.ch/R-manual/R-devel/library/boot/html/melanoma.html">R documentation for the melanoma cohort</a>. This example uses thickness, not censored survival time.</p>
 </div>
+<p>For a median, uncertainty depends on observations near the middle. A few very large values can inflate the variance without greatly changing the median or its bootstrap SE. We compare variability for a mean difference below.</p>
 </section>
 <section id="a-bootstrap-project-in-a-few-lines" class="slide level2 smaller">
 <h2>A bootstrap project in a few lines</h2>
@@ -733,6 +734,82 @@ Figure&nbsp;1: Bootstrap distribution of the difference in mean SBP reduction.
 </div>
 </div>
 </section>
+<section id="same-observed-effect-different-patient-variability" class="slide level2 smaller">
+<h2>Same observed effect, different patient variability</h2>
+<p>Consider three <strong>constructed SBP datasets</strong>, each with 30 participants per arm. All have placebo mean 0 and treatment mean 6 mmHg of reduction.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th style="text-align: right;">Placebo SD</th>
+<th style="text-align: right;">Treatment SD</th>
+<th style="text-align: right;">Mean difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Both less variable</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td>Placebo more variable</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td>Both more variable</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table>
+<p>To isolate variability, rescale each arm’s observed deviations from its mean. Keep the distribution’s shape and sample size, then set the means to 0 and 6. These are teaching comparisons, not three new clinical studies.</p>
+<p><strong>Predict:</strong> which dataset will give the widest bootstrap interval?</p>
+</section>
+<section id="bootstrap-larger-spread-wider-uncertainty" class="slide level2 smaller">
+<h2>Bootstrap: larger spread, wider uncertainty</h2>
+<p>For each dataset, use <code>bootstrap_once()</code> and 2,000 repetitions with seed 1541. The same sampled row positions make the comparison easier to see.</p>
+
+<img data-src="slides_files/figure-revealjs/spread-bootstrap-plot-1.png" width="960" class="r-stretch"><div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Bootstrap SE</th>
+<th style="text-align: right;">95% lower</th>
+<th style="text-align: right;">95% upper</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Both less variable</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">4.07</td>
+<td style="text-align: right;">7.90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Placebo more variable</td>
+<td style="text-align: right;">2.88</td>
+<td style="text-align: right;">0.33</td>
+<td style="text-align: right;">11.51</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Both more variable</td>
+<td style="text-align: right;">3.92</td>
+<td style="text-align: right;">-1.71</td>
+<td style="text-align: right;">13.59</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Same effect and sample size, but more variable outcomes give more uncertain mean differences here. More bootstrap repetitions cannot remove that uncertainty.</p>
+</section>
 <section id="optional-bootstrap-stability" class="slide level2 smaller">
 <h2>Optional: Bootstrap stability</h2>
 <p>More resamples reduce computational variation; they do not add participants or repair an inappropriate bootstrap scheme.</p>
@@ -766,47 +843,71 @@ Figure&nbsp;1: Bootstrap distribution of the difference in mean SBP reduction.
 <h2>Limits of the ordinary bootstrap</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Situation</th>
-<th>Why extra resamples do not solve it</th>
+<th>Project example</th>
+<th>What can go wrong?</th>
+<th>What to consider</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Very small samples</td>
-<td>The empirical distribution may poorly represent the population</td>
+<td>8 patients, one unusually large SBP reduction</td>
+<td>Repeating or omitting that patient changes the mean greatly</td>
+<td>Check the value and show sensitivity</td>
 </tr>
 <tr class="even">
-<td>Extremes or boundary parameters</td>
-<td>The ordinary bootstrap approximation can fail</td>
+<td>No adverse events among 20 patients</td>
+<td>Every ordinary bootstrap event rate is zero</td>
+<td>A binomial method can allow a nonzero population risk</td>
 </tr>
 <tr class="odd">
-<td>Heavy tails</td>
-<td>Usual finite-variance approximations may fail even though a sampling distribution exists</td>
+<td>Largest tumour thickness in a cohort</td>
+<td>No resample maximum exceeds the observed maximum</td>
+<td>A justified model for extremes</td>
 </tr>
 <tr class="even">
-<td>Dependent rows</td>
-<td>Independent row resampling destroys the study’s dependence</td>
+<td>3 visits from each patient</td>
+<td>Row sampling treats related visits as independent</td>
+<td>Resample whole patients</td>
 </tr>
 </tbody>
 </table>
 <p>A smooth histogram is not proof of validity. Simulation in a relevant known-truth setting can evaluate coverage; the sampling design determines the resampling unit.</p>
 </section>
+<section id="eight-participants-one-large-response" class="slide level2 smaller">
+<h2>Eight participants, one large response</h2>
+<p>Hypothetical SBP reductions are mostly 5–8 mmHg, with one value of 35.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a aria-hidden="true" tabindex="-1"></a>small_change <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">35</span>)</span>
+<span id="cb32-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1542</span>)</span>
+<span id="cb32-3"><a aria-hidden="true" tabindex="-1"></a>small_boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> <span class="dv">2000</span>, <span class="at">expr =</span> <span class="fu">mean</span>(<span class="at">x =</span> <span class="fu">sample</span>(</span>
+<span id="cb32-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> small_change, <span class="at">size =</span> <span class="fu">length</span>(small_change), <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb32-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(<span class="at">x =</span> small_change), <span class="at">SE =</span> <span class="fu">sd</span>(<span class="at">x =</span> small_boot),</span>
+<span id="cb32-6"><a aria-hidden="true" tabindex="-1"></a>            <span class="fu">quantile</span>(<span class="at">x =</span> small_boot, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))), <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> mean    SE  2.5% 97.5%
+10.25  3.35  6.25 17.62 </code></pre>
+</div>
+</div>
+<p>A resample omits the value 35 with probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>7</mn><mi>/</mi><mn>8</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>8</mn></msup><mo>≈</mo><mn>34</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">(7/8)^8 \approx 34\%</annotation></semantics></math>. Other resamples include it once or several times, moving the estimate upward.</p>
+<p>Check for a recording error and examine influence. A valid unusual response should not be deleted merely to narrow the interval. With eight people, we still do not know how common such responses are in the population.</p>
+</section>
 <section id="the-maximum-bootstrapped" class="slide level2 smaller">
 <h2>The maximum, bootstrapped</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">18</span>)</span>
-<span id="cb32-2"><a aria-hidden="true" tabindex="-1"></a>boot_max <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> B, <span class="at">expr =</span> <span class="fu">max</span>(trial<span class="sc">$</span>sbp_0[<span class="fu">sample.int</span>(<span class="at">n =</span> <span class="fu">nrow</span>(trial), <span class="at">size =</span> <span class="fu">nrow</span>(trial), <span class="at">replace =</span> <span class="cn">TRUE</span>)]))</span>
-<span id="cb32-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(boot_max))                <span class="co"># distinct values across 2000 resamples</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">18</span>)</span>
+<span id="cb34-2"><a aria-hidden="true" tabindex="-1"></a>boot_max <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> B, <span class="at">expr =</span> <span class="fu">max</span>(trial<span class="sc">$</span>sbp_0[<span class="fu">sample.int</span>(<span class="at">n =</span> <span class="fu">nrow</span>(trial), <span class="at">size =</span> <span class="fu">nrow</span>(trial), <span class="at">replace =</span> <span class="cn">TRUE</span>)]))</span>
+<span id="cb34-3"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(boot_max))                <span class="co"># distinct values across 2000 resamples</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 7</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(boot_max <span class="sc">==</span> <span class="fu">max</span>(trial<span class="sc">$</span>sbp_0))      <span class="co"># how often the resample max is THE max</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(boot_max <span class="sc">==</span> <span class="fu">max</span>(trial<span class="sc">$</span>sbp_0))      <span class="co"># how often the resample max is THE max</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.634</code></pre>
 </div>
@@ -832,15 +933,15 @@ Figure&nbsp;1: Bootstrap distribution of the difference in mean SBP reduction.
 <section id="two-packages-you-should-know-exist" class="slide level2 smaller">
 <h2>Two packages you should know exist</h2>
 <p>Optional package syntax for the same within-arm bootstrap:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># boot: the classical implementation. Statistic takes (data, indices).</span></span>
-<span id="cb36-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(boot)</span>
-<span id="cb36-3"><a aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">boot</span>(<span class="at">data =</span> trial, <span class="at">statistic =</span> <span class="cf">function</span>(data, i) <span class="fu">mean_diff</span>(<span class="at">data =</span> data[i, ]),</span>
-<span id="cb36-4"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">R =</span> <span class="dv">10000</span>, <span class="at">strata =</span> trial<span class="sc">$</span>arm)</span>
-<span id="cb36-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">boot.ci</span>(<span class="at">boot.out =</span> b, <span class="at">type =</span> <span class="st">"perc"</span>)</span>
-<span id="cb36-6"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-7"><a aria-hidden="true" tabindex="-1"></a><span class="co"># rsample: tidymodels. Resamples as a tibble of splits.</span></span>
-<span id="cb36-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsample)</span>
-<span id="cb36-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bootstraps</span>(<span class="at">data =</span> trial, <span class="at">times =</span> <span class="dv">1000</span>, <span class="at">strata =</span> arm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># boot: the classical implementation. Statistic takes (data, indices).</span></span>
+<span id="cb38-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(boot)</span>
+<span id="cb38-3"><a aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">boot</span>(<span class="at">data =</span> trial, <span class="at">statistic =</span> <span class="cf">function</span>(data, i) <span class="fu">mean_diff</span>(<span class="at">data =</span> data[i, ]),</span>
+<span id="cb38-4"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">R =</span> <span class="dv">10000</span>, <span class="at">strata =</span> trial<span class="sc">$</span>arm)</span>
+<span id="cb38-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">boot.ci</span>(<span class="at">boot.out =</span> b, <span class="at">type =</span> <span class="st">"perc"</span>)</span>
+<span id="cb38-6"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-7"><a aria-hidden="true" tabindex="-1"></a><span class="co"># rsample: tidymodels. Resamples as a tibble of splits.</span></span>
+<span id="cb38-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rsample)</span>
+<span id="cb38-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">bootstraps</span>(<span class="at">data =</span> trial, <span class="at">times =</span> <span class="dv">1000</span>, <span class="at">strata =</span> arm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment">
 <div class="smaller">
 <p><code>type = "perc"</code> requests the <strong>percentile interval</strong> taught earlier, using the 2.5th and 97.5th percentiles of the bootstrap estimates for a 95% interval. <code>strata = trial$arm</code> keeps bootstrap sampling within each treatment arm.</p>
@@ -882,13 +983,13 @@ Figure&nbsp;1: Bootstrap distribution of the difference in mean SBP reduction.
 <h2>One allowed permutation</h2>
 <p>Assume complete randomization with 30 participants per arm. Under the sharp null, each participant’s reduction is unchanged by their treatment assignment.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a aria-hidden="true" tabindex="-1"></a>permute_once <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
-<span id="cb37-2"><a aria-hidden="true" tabindex="-1"></a>  shuffled <span class="ot">&lt;-</span> data</span>
-<span id="cb37-3"><a aria-hidden="true" tabindex="-1"></a>  shuffled<span class="sc">$</span>arm <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="at">x =</span> data<span class="sc">$</span>arm, <span class="at">size =</span> <span class="fu">nrow</span>(data), <span class="at">replace =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb37-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean_diff</span>(<span class="at">data =</span> shuffled)</span>
-<span id="cb37-5"><a aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb37-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">19</span>)</span>
-<span id="cb37-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">observed =</span> obs_mean, <span class="at">one_permutation =</span> <span class="fu">permute_once</span>(<span class="at">data =</span> trial))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a aria-hidden="true" tabindex="-1"></a>permute_once <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
+<span id="cb39-2"><a aria-hidden="true" tabindex="-1"></a>  shuffled <span class="ot">&lt;-</span> data</span>
+<span id="cb39-3"><a aria-hidden="true" tabindex="-1"></a>  shuffled<span class="sc">$</span>arm <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="at">x =</span> data<span class="sc">$</span>arm, <span class="at">size =</span> <span class="fu">nrow</span>(data), <span class="at">replace =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb39-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean_diff</span>(<span class="at">data =</span> shuffled)</span>
+<span id="cb39-5"><a aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb39-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">19</span>)</span>
+<span id="cb39-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">observed =</span> obs_mean, <span class="at">one_permutation =</span> <span class="fu">permute_once</span>(<span class="at">data =</span> trial))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       observed one_permutation
       7.1904793       0.3900273 </code></pre>
@@ -899,11 +1000,11 @@ Figure&nbsp;1: Bootstrap distribution of the difference in mean SBP reduction.
 <section id="repeat-the-label-permutations" class="slide level2 smaller">
 <h2>Repeat the label permutations</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">19</span>)</span>
-<span id="cb39-2"><a aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> <span class="dv">999</span></span>
-<span id="cb39-3"><a aria-hidden="true" tabindex="-1"></a>perm_stat <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> P, <span class="at">expr =</span> <span class="fu">permute_once</span>(<span class="at">data =</span> trial))</span>
-<span id="cb39-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">observed =</span> obs_mean, <span class="at">perm_mean =</span> <span class="fu">mean</span>(<span class="at">x =</span> perm_stat),</span>
-<span id="cb39-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">perm_sd =</span> <span class="fu">sd</span>(<span class="at">x =</span> perm_stat))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">19</span>)</span>
+<span id="cb41-2"><a aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> <span class="dv">999</span></span>
+<span id="cb41-3"><a aria-hidden="true" tabindex="-1"></a>perm_stat <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> P, <span class="at">expr =</span> <span class="fu">permute_once</span>(<span class="at">data =</span> trial))</span>
+<span id="cb41-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">observed =</span> obs_mean, <span class="at">perm_mean =</span> <span class="fu">mean</span>(<span class="at">x =</span> perm_stat),</span>
+<span id="cb41-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">perm_sd =</span> <span class="fu">sd</span>(<span class="at">x =</span> perm_stat))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> observed perm_mean   perm_sd
 7.1904793 0.1201733 2.9643539 </code></pre>
@@ -925,18 +1026,18 @@ Figure&nbsp;2: Permutation null distribution of the mean difference, with the ob
 <h2>Optional: exact enumeration</h2>
 <p>With 4 patients per arm there are only <code>choose(8, 4)</code> = <strong>70</strong> possible label assignments. You can enumerate <strong>all</strong> of them:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a aria-hidden="true" tabindex="-1"></a>small <span class="ot">&lt;-</span> trial[<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">31</span><span class="sc">:</span><span class="dv">34</span>), <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"arm"</span>, <span class="st">"reduction"</span>)]</span>
-<span id="cb41-2"><a aria-hidden="true" tabindex="-1"></a>obs_small <span class="ot">&lt;-</span> <span class="fu">mean_diff</span>(<span class="at">data =</span> small)</span>
-<span id="cb41-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-4"><a aria-hidden="true" tabindex="-1"></a>combos <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="dv">8</span>, <span class="dv">4</span>)                    <span class="co"># every way to choose 4 "Treatment"</span></span>
-<span id="cb41-5"><a aria-hidden="true" tabindex="-1"></a>exact <span class="ot">&lt;-</span> <span class="fu">apply</span>(combos, <span class="dv">2</span>, <span class="cf">function</span>(k) <span class="fu">mean</span>(small<span class="sc">$</span>reduction[k]) <span class="sc">-</span></span>
-<span id="cb41-6"><a aria-hidden="true" tabindex="-1"></a>                                      <span class="fu">mean</span>(small<span class="sc">$</span>reduction[<span class="sc">-</span>k]))</span>
-<span id="cb41-7"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">ncol</span>(combos)                             <span class="co"># the entire reference set</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a aria-hidden="true" tabindex="-1"></a>small <span class="ot">&lt;-</span> trial[<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">31</span><span class="sc">:</span><span class="dv">34</span>), <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"arm"</span>, <span class="st">"reduction"</span>)]</span>
+<span id="cb43-2"><a aria-hidden="true" tabindex="-1"></a>obs_small <span class="ot">&lt;-</span> <span class="fu">mean_diff</span>(<span class="at">data =</span> small)</span>
+<span id="cb43-3"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-4"><a aria-hidden="true" tabindex="-1"></a>combos <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="dv">8</span>, <span class="dv">4</span>)                    <span class="co"># every way to choose 4 "Treatment"</span></span>
+<span id="cb43-5"><a aria-hidden="true" tabindex="-1"></a>exact <span class="ot">&lt;-</span> <span class="fu">apply</span>(combos, <span class="dv">2</span>, <span class="cf">function</span>(k) <span class="fu">mean</span>(small<span class="sc">$</span>reduction[k]) <span class="sc">-</span></span>
+<span id="cb43-6"><a aria-hidden="true" tabindex="-1"></a>                                      <span class="fu">mean</span>(small<span class="sc">$</span>reduction[<span class="sc">-</span>k]))</span>
+<span id="cb43-7"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">ncol</span>(combos)                             <span class="co"># the entire reference set</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 70</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">mean</span>(<span class="fu">abs</span>(exact) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_small) <span class="sc">-</span> <span class="fl">1e-12</span>), <span class="dv">4</span>)    <span class="co"># exact two-sided p-value</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">mean</span>(<span class="fu">abs</span>(exact) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_small) <span class="sc">-</span> <span class="fl">1e-12</span>), <span class="dv">4</span>)    <span class="co"># exact two-sided p-value</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.0286</code></pre>
 </div>
@@ -950,16 +1051,16 @@ Figure&nbsp;2: Permutation null distribution of the mean difference, with the ob
 <section id="a-permutation-p-value-is-never-zero" class="slide level2 smaller">
 <h2>A permutation <em>p</em>-value is never zero</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a aria-hidden="true" tabindex="-1"></a>n_extreme <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">abs</span>(perm_stat) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_mean) <span class="sc">-</span> <span class="fl">1e-12</span>)</span>
-<span id="cb45-2"><a aria-hidden="true" tabindex="-1"></a>n_extreme                                        <span class="co"># out of 999</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a aria-hidden="true" tabindex="-1"></a>n_extreme <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">abs</span>(perm_stat) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_mean) <span class="sc">-</span> <span class="fl">1e-12</span>)</span>
+<span id="cb47-2"><a aria-hidden="true" tabindex="-1"></a>n_extreme                                        <span class="co"># out of 999</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 13</code></pre>
 </div>
 </div>
 <div class="fragment">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">wrong =</span> n_extreme <span class="sc">/</span> P,</span>
-<span id="cb47-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">right =</span> (n_extreme <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> (P <span class="sc">+</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">wrong =</span> n_extreme <span class="sc">/</span> P,</span>
+<span id="cb49-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">right =</span> (n_extreme <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> (P <span class="sc">+</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     wrong      right
 0.01301301 0.01400000 </code></pre>
@@ -984,6 +1085,78 @@ Figure&nbsp;2: Permutation null distribution of the mean difference, with the ob
 </div>
 </div>
 </section>
+<section id="permutation-the-same-effect-with-different-variability" class="slide level2 smaller">
+<h2>Permutation: the same effect with different variability</h2>
+<p>Return to the three constructed datasets: 30 per arm and observed difference 6 mmHg. Assume complete randomization and test the sharp null in each case.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Null SD</th>
+<th style="text-align: right;">Extreme / 9,999</th>
+<th style="text-align: right;">Adjusted p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Both less variable</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Placebo more variable</td>
+<td style="text-align: right;">3.06</td>
+<td style="text-align: right;">474</td>
+<td style="text-align: right;">0.0475</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Both more variable</td>
+<td style="text-align: right;">4.15</td>
+<td style="text-align: right;">1522</td>
+<td style="text-align: right;">0.1523</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>We use <code>permute_once()</code> with the same 9,999 label shuffles in each dataset. Larger outcome variability widens these null distributions. A difference of 6 is less unusual here, so the p-value increases.</p>
+<p>This compares evidence in three fixed datasets. It does not estimate power, which would require generating many new trials as in Session 14.</p>
+</section>
+<section id="unequal-variability-the-null-still-matters" class="slide level2 smaller">
+<h2>Unequal variability: the null still matters</h2>
+<p>Suppose an observational study compares 10 patients at one clinic with 40 at another. Their SBP-reduction SDs are 16 and 4 mmHg.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Appropriate reasoning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>How uncertain is the mean difference?</td>
+<td>Bootstrap within clinics, preserving each clinic’s spread and sample size</td>
+</tr>
+<tr class="even">
+<td>Are the population means equal?</td>
+<td>Equal means can coexist with different variances; labels are not automatically exchangeable</td>
+</tr>
+<tr class="odd">
+<td>Would treatment change nobody’s outcome in a randomized trial?</td>
+<td>Follow the actual randomization to test that sharp null</td>
+</tr>
+</tbody>
+</table>
+<p>For independent samples, mean-difference variance is approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">s_1^2/n_1 + s_2^2/n_2</annotation></semantics></math>. A small, highly variable group can dominate uncertainty.</p>
+<p>For an observational equal-means comparison, consider Welch’s method or a justified studentized permutation procedure. A raw label shuffle is not a general solution to unequal variances.</p>
+</section>
 <section id="interpret-a-permutation-result" class="slide level2 smaller">
 <h2>Interpret a permutation result</h2>
 <ul>
@@ -997,14 +1170,14 @@ Figure&nbsp;2: Permutation null distribution of the mean difference, with the ob
 <section id="optional-monte-carlo-p-value-uncertainty" class="slide level2 smaller">
 <h2>Optional: Monte Carlo p-value uncertainty</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a aria-hidden="true" tabindex="-1"></a>extreme <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">abs</span>(perm_stat) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_mean) <span class="sc">-</span> <span class="fl">1e-12</span>)</span>
-<span id="cb49-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">adjusted_p =</span> (extreme <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> (P <span class="sc">+</span> <span class="dv">1</span>),</span>
-<span id="cb49-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">min_reportable =</span> <span class="dv">1</span> <span class="sc">/</span> (P <span class="sc">+</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a aria-hidden="true" tabindex="-1"></a>extreme <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">abs</span>(perm_stat) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_mean) <span class="sc">-</span> <span class="fl">1e-12</span>)</span>
+<span id="cb51-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">adjusted_p =</span> (extreme <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> (P <span class="sc">+</span> <span class="dv">1</span>),</span>
+<span id="cb51-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">min_reportable =</span> <span class="dv">1</span> <span class="sc">/</span> (P <span class="sc">+</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    adjusted_p min_reportable
          0.014          0.001 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(extreme, P)<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(extreme, P)<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.006946582 0.022149851
 attr(,"conf.level")
@@ -1020,10 +1193,10 @@ attr(,"conf.level")
 </section>
 <section id="practice-preserve-the-assignment-mechanism" class="slide level2 smaller">
 <h2>Practice: preserve the assignment mechanism</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a aria-hidden="true" tabindex="-1"></a>shuffled <span class="ot">&lt;-</span> trial<span class="sc">$</span>arm</span>
-<span id="cb53-2"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">split</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(trial)), trial<span class="sc">$</span>site)) {</span>
-<span id="cb53-3"><a aria-hidden="true" tabindex="-1"></a>  shuffled[i] <span class="ot">&lt;-</span> trial<span class="sc">$</span>arm[i][<span class="fu">sample.int</span>(<span class="at">n =</span> <span class="fu">length</span>(i), <span class="at">size =</span> <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">FALSE</span>)]</span>
-<span id="cb53-4"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a aria-hidden="true" tabindex="-1"></a>shuffled <span class="ot">&lt;-</span> trial<span class="sc">$</span>arm</span>
+<span id="cb55-2"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">split</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(trial)), trial<span class="sc">$</span>site)) {</span>
+<span id="cb55-3"><a aria-hidden="true" tabindex="-1"></a>  shuffled[i] <span class="ot">&lt;-</span> trial<span class="sc">$</span>arm[i][<span class="fu">sample.int</span>(<span class="at">n =</span> <span class="fu">length</span>(i), <span class="at">size =</span> <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">FALSE</span>)]</span>
+<span id="cb55-4"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Within-site assignment counts stay fixed. Use this rule only when it represents the actual randomization; an arbitrary blocking variable does not establish validity.</p>
 </section></section>
 <section>
@@ -1034,7 +1207,7 @@ attr(,"conf.level")
 <section id="a-repeated-visit-illustration-three-visits-each" class="slide level2 smaller">
 <h2>A repeated-visit illustration: three visits each</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="at">x =</span> trial_long, <span class="at">n =</span> <span class="dv">7</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="at">x =</span> trial_long, <span class="at">n =</span> <span class="dv">7</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    id     arm week sbp
 1 P001 Placebo    4 158
@@ -1045,7 +1218,7 @@ attr(,"conf.level")
 6 P002 Placebo   12 145
 7 P003 Placebo    4 131</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rows =</span> <span class="fu">nrow</span>(trial_long), <span class="at">patients =</span> <span class="fu">length</span>(<span class="fu">unique</span>(trial_long<span class="sc">$</span>id)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rows =</span> <span class="fu">nrow</span>(trial_long), <span class="at">patients =</span> <span class="fu">length</span>(<span class="fu">unique</span>(trial_long<span class="sc">$</span>id)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    rows patients
      180       60 </code></pre>
@@ -1055,11 +1228,11 @@ attr(,"conf.level")
 <section id="define-the-statistic-for-repeated-visits" class="slide level2 smaller">
 <h2>Define the statistic for repeated visits</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a aria-hidden="true" tabindex="-1"></a>diff_long <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
-<span id="cb58-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(data<span class="sc">$</span>sbp[data<span class="sc">$</span>arm <span class="sc">==</span> <span class="st">"Treatment"</span>]) <span class="sc">-</span> <span class="fu">mean</span>(data<span class="sc">$</span>sbp[data<span class="sc">$</span>arm <span class="sc">==</span> <span class="st">"Placebo"</span>])</span>
-<span id="cb58-3"><a aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb58-4"><a aria-hidden="true" tabindex="-1"></a>obs_long <span class="ot">&lt;-</span> <span class="fu">diff_long</span>(trial_long)</span>
-<span id="cb58-5"><a aria-hidden="true" tabindex="-1"></a>obs_long</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a aria-hidden="true" tabindex="-1"></a>diff_long <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
+<span id="cb60-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(data<span class="sc">$</span>sbp[data<span class="sc">$</span>arm <span class="sc">==</span> <span class="st">"Treatment"</span>]) <span class="sc">-</span> <span class="fu">mean</span>(data<span class="sc">$</span>sbp[data<span class="sc">$</span>arm <span class="sc">==</span> <span class="st">"Placebo"</span>])</span>
+<span id="cb60-3"><a aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb60-4"><a aria-hidden="true" tabindex="-1"></a>obs_long <span class="ot">&lt;-</span> <span class="fu">diff_long</span>(trial_long)</span>
+<span id="cb60-5"><a aria-hidden="true" tabindex="-1"></a>obs_long</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] -7.1</code></pre>
 </div>
@@ -1071,20 +1244,20 @@ attr(,"conf.level")
 <section id="the-naive-row-bootstrap" class="slide level2 smaller">
 <h2>The naive row bootstrap</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">21</span>)</span>
-<span id="cb60-2"><a aria-hidden="true" tabindex="-1"></a>boot_row <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> B, <span class="at">expr =</span> {</span>
-<span id="cb60-3"><a aria-hidden="true" tabindex="-1"></a>  groups <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="at">x =</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(trial_long)), <span class="at">f =</span> trial_long<span class="sc">$</span>arm)</span>
-<span id="cb60-4"><a aria-hidden="true" tabindex="-1"></a>  idx <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(<span class="at">X =</span> groups, <span class="at">FUN =</span> <span class="cf">function</span>(i)</span>
-<span id="cb60-5"><a aria-hidden="true" tabindex="-1"></a>    i[<span class="fu">sample.int</span>(<span class="at">n =</span> <span class="fu">length</span>(i), <span class="at">size =</span> <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">TRUE</span>)]))</span>
-<span id="cb60-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">diff_long</span>(trial_long[idx, ])</span>
-<span id="cb60-7"><a aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb60-8"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb60-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">estimate =</span> obs_long, <span class="at">se =</span> <span class="fu">sd</span>(boot_row))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">21</span>)</span>
+<span id="cb62-2"><a aria-hidden="true" tabindex="-1"></a>boot_row <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> B, <span class="at">expr =</span> {</span>
+<span id="cb62-3"><a aria-hidden="true" tabindex="-1"></a>  groups <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="at">x =</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(trial_long)), <span class="at">f =</span> trial_long<span class="sc">$</span>arm)</span>
+<span id="cb62-4"><a aria-hidden="true" tabindex="-1"></a>  idx <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(<span class="at">X =</span> groups, <span class="at">FUN =</span> <span class="cf">function</span>(i)</span>
+<span id="cb62-5"><a aria-hidden="true" tabindex="-1"></a>    i[<span class="fu">sample.int</span>(<span class="at">n =</span> <span class="fu">length</span>(i), <span class="at">size =</span> <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">TRUE</span>)]))</span>
+<span id="cb62-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">diff_long</span>(trial_long[idx, ])</span>
+<span id="cb62-7"><a aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb62-8"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">estimate =</span> obs_long, <span class="at">se =</span> <span class="fu">sd</span>(boot_row))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> estimate        se
 -7.100000  1.845853 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">quantile</span>(boot_row, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">quantile</span>(boot_row, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  2.5%  97.5%
 -10.43  -3.18 </code></pre>
@@ -1099,10 +1272,10 @@ attr(,"conf.level")
 <section id="keep-each-participants-visits-together" class="slide level2 smaller">
 <h2>Keep each participant’s visits together</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">unique</span>(trial_long<span class="sc">$</span>id)</span>
-<span id="cb64-2"><a aria-hidden="true" tabindex="-1"></a>arm_by_id <span class="ot">&lt;-</span> trial_long<span class="sc">$</span>arm[<span class="fu">match</span>(ids, trial_long<span class="sc">$</span>id)]</span>
-<span id="cb64-3"><a aria-hidden="true" tabindex="-1"></a>id_groups <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="at">x =</span> ids, <span class="at">f =</span> arm_by_id)</span>
-<span id="cb64-4"><a aria-hidden="true" tabindex="-1"></a>rows_by_id <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="at">x =</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(trial_long)), <span class="at">f =</span> trial_long<span class="sc">$</span>id)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">unique</span>(trial_long<span class="sc">$</span>id)</span>
+<span id="cb66-2"><a aria-hidden="true" tabindex="-1"></a>arm_by_id <span class="ot">&lt;-</span> trial_long<span class="sc">$</span>arm[<span class="fu">match</span>(ids, trial_long<span class="sc">$</span>id)]</span>
+<span id="cb66-3"><a aria-hidden="true" tabindex="-1"></a>id_groups <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="at">x =</span> ids, <span class="at">f =</span> arm_by_id)</span>
+<span id="cb66-4"><a aria-hidden="true" tabindex="-1"></a>rows_by_id <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="at">x =</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(trial_long)), <span class="at">f =</span> trial_long<span class="sc">$</span>id)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>id_groups</code> lists participant IDs in each arm. <code>rows_by_id</code> links each ID to all of that participant’s visits.</p>
 <p>If an ID is sampled twice, include its visit rows twice. Selecting rows with <code>id %in% picked</code> would lose those repeated copies.</p>
@@ -1111,15 +1284,15 @@ attr(,"conf.level")
 <h2>The cluster bootstrap</h2>
 <p>Resample <strong>patients within arms</strong>, taking all their visits with them.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">22</span>)</span>
-<span id="cb65-2"><a aria-hidden="true" tabindex="-1"></a>boot_clu <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> B, <span class="at">expr =</span> {</span>
-<span id="cb65-3"><a aria-hidden="true" tabindex="-1"></a>  picked <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(<span class="at">X =</span> id_groups, <span class="at">FUN =</span> <span class="cf">function</span>(i)</span>
-<span id="cb65-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="at">x =</span> i, <span class="at">size =</span> <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb65-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">diff_long</span>(trial_long[<span class="fu">unlist</span>(rows_by_id[picked]), ])</span>
-<span id="cb65-6"><a aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb65-7"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb65-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">row_se =</span> <span class="fu">sd</span>(boot_row), <span class="at">cluster_se =</span> <span class="fu">sd</span>(boot_clu),</span>
-<span id="cb65-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">ratio =</span> <span class="fu">sd</span>(boot_clu) <span class="sc">/</span> <span class="fu">sd</span>(boot_row))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">22</span>)</span>
+<span id="cb67-2"><a aria-hidden="true" tabindex="-1"></a>boot_clu <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> B, <span class="at">expr =</span> {</span>
+<span id="cb67-3"><a aria-hidden="true" tabindex="-1"></a>  picked <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(<span class="at">X =</span> id_groups, <span class="at">FUN =</span> <span class="cf">function</span>(i)</span>
+<span id="cb67-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="at">x =</span> i, <span class="at">size =</span> <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb67-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">diff_long</span>(trial_long[<span class="fu">unlist</span>(rows_by_id[picked]), ])</span>
+<span id="cb67-6"><a aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb67-7"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb67-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">row_se =</span> <span class="fu">sd</span>(boot_row), <span class="at">cluster_se =</span> <span class="fu">sd</span>(boot_clu),</span>
+<span id="cb67-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">ratio =</span> <span class="fu">sd</span>(boot_clu) <span class="sc">/</span> <span class="fu">sd</span>(boot_row))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    row_se cluster_se      ratio
   1.845853   3.143283   1.702889 </code></pre>
@@ -1144,9 +1317,9 @@ Figure&nbsp;3: Bootstrap distributions of the same estimate under two resampling
 <h2>Dependence limits information</h2>
 <p>The teaching generator uses a participant intercept with SD 12 and visit noise with SD 4. Within each arm, its known correlation is:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="dv">12</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">12</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">4</span><span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb67-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rho =</span> rho, <span class="at">design_effect =</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">3</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> rho,</span>
-<span id="cb67-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">approximate_se_inflation =</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> rho))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="dv">12</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">12</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">4</span><span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb69-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rho =</span> rho, <span class="at">design_effect =</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">3</span> <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> rho,</span>
+<span id="cb69-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">approximate_se_inflation =</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> rho))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                     rho            design_effect approximate_se_inflation
                  0.90000                  2.80000                  1.67332 </code></pre>
@@ -1158,27 +1331,27 @@ Figure&nbsp;3: Bootstrap distributions of the same estimate under two resampling
 <h2>Permuting at the wrong level, too</h2>
 <p>The same mistake, in the other half of the session:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a aria-hidden="true" tabindex="-1"></a>arm_by_id <span class="ot">&lt;-</span> trial_long<span class="sc">$</span>arm[<span class="fu">match</span>(ids, trial_long<span class="sc">$</span>id)]</span>
-<span id="cb69-2"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">32</span>)</span>
-<span id="cb69-4"><a aria-hidden="true" tabindex="-1"></a>p_rows <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> <span class="dv">999</span>, <span class="at">expr =</span> {</span>
-<span id="cb69-5"><a aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="at">x =</span> trial_long<span class="sc">$</span>arm, <span class="at">size =</span> <span class="fu">nrow</span>(trial_long),</span>
-<span id="cb69-6"><a aria-hidden="true" tabindex="-1"></a>              <span class="at">replace =</span> <span class="cn">FALSE</span>)  <span class="co"># wrongly reassigns visits</span></span>
-<span id="cb69-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(trial_long<span class="sc">$</span>sbp[s <span class="sc">==</span> <span class="st">"Treatment"</span>]) <span class="sc">-</span> <span class="fu">mean</span>(trial_long<span class="sc">$</span>sbp[s <span class="sc">==</span> <span class="st">"Placebo"</span>])</span>
-<span id="cb69-8"><a aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a aria-hidden="true" tabindex="-1"></a>arm_by_id <span class="ot">&lt;-</span> trial_long<span class="sc">$</span>arm[<span class="fu">match</span>(ids, trial_long<span class="sc">$</span>id)]</span>
+<span id="cb71-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">32</span>)</span>
+<span id="cb71-4"><a aria-hidden="true" tabindex="-1"></a>p_rows <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> <span class="dv">999</span>, <span class="at">expr =</span> {</span>
+<span id="cb71-5"><a aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="at">x =</span> trial_long<span class="sc">$</span>arm, <span class="at">size =</span> <span class="fu">nrow</span>(trial_long),</span>
+<span id="cb71-6"><a aria-hidden="true" tabindex="-1"></a>              <span class="at">replace =</span> <span class="cn">FALSE</span>)  <span class="co"># wrongly reassigns visits</span></span>
+<span id="cb71-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(trial_long<span class="sc">$</span>sbp[s <span class="sc">==</span> <span class="st">"Treatment"</span>]) <span class="sc">-</span> <span class="fu">mean</span>(trial_long<span class="sc">$</span>sbp[s <span class="sc">==</span> <span class="st">"Placebo"</span>])</span>
+<span id="cb71-8"><a aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="permute-patient-assignments-then-carry-them-to-visits" class="slide level2 smaller">
 <h2>Permute patient assignments, then carry them to visits</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a aria-hidden="true" tabindex="-1"></a>p_pats <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> <span class="dv">999</span>, <span class="at">expr =</span> {</span>
-<span id="cb70-2"><a aria-hidden="true" tabindex="-1"></a>  assigned <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="at">x =</span> arm_by_id, <span class="at">size =</span> <span class="fu">length</span>(arm_by_id), <span class="at">replace =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb70-3"><a aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> assigned[<span class="fu">match</span>(trial_long<span class="sc">$</span>id, ids)]      <span class="co"># join by ID, not row order</span></span>
-<span id="cb70-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(trial_long<span class="sc">$</span>sbp[s <span class="sc">==</span> <span class="st">"Treatment"</span>]) <span class="sc">-</span> <span class="fu">mean</span>(trial_long<span class="sc">$</span>sbp[s <span class="sc">==</span> <span class="st">"Placebo"</span>])</span>
-<span id="cb70-5"><a aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb70-6"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb70-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">p_row_unit =</span> (<span class="fu">sum</span>(<span class="fu">abs</span>(p_rows) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_long)) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">1000</span>,</span>
-<span id="cb70-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">p_patient_unit =</span> (<span class="fu">sum</span>(<span class="fu">abs</span>(p_pats) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_long)) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a aria-hidden="true" tabindex="-1"></a>p_pats <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> <span class="dv">999</span>, <span class="at">expr =</span> {</span>
+<span id="cb72-2"><a aria-hidden="true" tabindex="-1"></a>  assigned <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="at">x =</span> arm_by_id, <span class="at">size =</span> <span class="fu">length</span>(arm_by_id), <span class="at">replace =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb72-3"><a aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> assigned[<span class="fu">match</span>(trial_long<span class="sc">$</span>id, ids)]      <span class="co"># join by ID, not row order</span></span>
+<span id="cb72-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(trial_long<span class="sc">$</span>sbp[s <span class="sc">==</span> <span class="st">"Treatment"</span>]) <span class="sc">-</span> <span class="fu">mean</span>(trial_long<span class="sc">$</span>sbp[s <span class="sc">==</span> <span class="st">"Placebo"</span>])</span>
+<span id="cb72-5"><a aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb72-6"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">p_row_unit =</span> (<span class="fu">sum</span>(<span class="fu">abs</span>(p_rows) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_long)) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">1000</span>,</span>
+<span id="cb72-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">p_patient_unit =</span> (<span class="fu">sum</span>(<span class="fu">abs</span>(p_pats) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_long)) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    p_row_unit p_patient_unit
          0.001          0.034 </code></pre>
@@ -1322,13 +1495,13 @@ Figure&nbsp;3: Bootstrap distributions of the same estimate under two resampling
 <h2>Paired measurements: bootstrap the change</h2>
 <p>For the treatment arm, estimate mean <strong>baseline minus 12-week SBP</strong>. Each participant contributes one paired change.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a aria-hidden="true" tabindex="-1"></a>treated <span class="ot">&lt;-</span> trial[trial<span class="sc">$</span>arm <span class="sc">==</span> <span class="st">"Treatment"</span>, ]</span>
-<span id="cb72-2"><a aria-hidden="true" tabindex="-1"></a>change <span class="ot">&lt;-</span> treated<span class="sc">$</span>sbp_0 <span class="sc">-</span> treated<span class="sc">$</span>sbp_12</span>
-<span id="cb72-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1530</span>)</span>
-<span id="cb72-4"><a aria-hidden="true" tabindex="-1"></a>boot_change <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> <span class="dv">2000</span>, <span class="at">expr =</span></span>
-<span id="cb72-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="at">x =</span> <span class="fu">sample</span>(<span class="at">x =</span> change, <span class="at">size =</span> <span class="fu">length</span>(change), <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb72-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">mean_change =</span> <span class="fu">mean</span>(change), <span class="at">SE =</span> <span class="fu">sd</span>(boot_change),</span>
-<span id="cb72-7"><a aria-hidden="true" tabindex="-1"></a>        <span class="fu">quantile</span>(boot_change, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>))), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a aria-hidden="true" tabindex="-1"></a>treated <span class="ot">&lt;-</span> trial[trial<span class="sc">$</span>arm <span class="sc">==</span> <span class="st">"Treatment"</span>, ]</span>
+<span id="cb74-2"><a aria-hidden="true" tabindex="-1"></a>change <span class="ot">&lt;-</span> treated<span class="sc">$</span>sbp_0 <span class="sc">-</span> treated<span class="sc">$</span>sbp_12</span>
+<span id="cb74-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1530</span>)</span>
+<span id="cb74-4"><a aria-hidden="true" tabindex="-1"></a>boot_change <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="at">n =</span> <span class="dv">2000</span>, <span class="at">expr =</span></span>
+<span id="cb74-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="at">x =</span> <span class="fu">sample</span>(<span class="at">x =</span> change, <span class="at">size =</span> <span class="fu">length</span>(change), <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb74-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">mean_change =</span> <span class="fu">mean</span>(change), <span class="at">SE =</span> <span class="fu">sd</span>(boot_change),</span>
+<span id="cb74-7"><a aria-hidden="true" tabindex="-1"></a>        <span class="fu">quantile</span>(boot_change, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>))), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>mean_change          SE        2.5%       97.5%
        5.66        0.82        4.09        7.28 </code></pre>
@@ -1381,6 +1554,38 @@ Figure&nbsp;3: Bootstrap distributions of the same estimate under two resampling
 </table>
 <p>More resamples cannot repair an inappropriate unit, biased sample, or invalid reassignment rule. Choose the analysis before inspecting favorable results.</p>
 </section>
+<section id="rna-seq-project-are-the-de-results-stable" class="slide level2 smaller">
+<h2>RNA-seq project: are the DE results stable?</h2>
+<p>Example: bulk RNA-seq with 6 independent biological samples per condition. Run DESeq2 with an appropriate design, then distinguish these questions:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Possible additional check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Do fold-change directions and gene rankings persist?</td>
+<td>Bootstrap whole biological samples within conditions and refit</td>
+</tr>
+<tr class="even">
+<td>Does one sample drive a finding?</td>
+<td>Examine influence and leave-one-sample-out sensitivity</td>
+</tr>
+<tr class="odd">
+<td>What results arise under no condition association?</td>
+<td>Permute condition labels only when the design justifies it, then refit</td>
+</tr>
+</tbody>
+</table>
+<p>Keep each sample’s whole gene-count column and metadata together. Preserve pairs and batches. Do not resample genes or individual cells as independent donors.</p>
+<p>Report stability separately from DESeq2’s adjusted p-values. A gene selected in 80% of resamples does not have an 80% probability of being truly DE. With few biological replicates, resampling cannot replace independent validation.</p>
+</section>
 <section id="guided-lab-and-exit-check" class="slide level2 smaller">
 <h2>Guided lab and exit check</h2>
 <ol type="1">
@@ -1396,6 +1601,7 @@ Figure&nbsp;3: Bootstrap distributions of the same estimate under two resampling
 <section id="references" class="slide level2 smaller">
 <h2>References</h2>
 <ul>
+<li><a href="https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html">DESeq2 analysis and diagnostics</a></li>
 <li><a href="https://stat.ethz.ch/R-manual/R-devel/library/boot/html/boot.html">R bootstrap implementation</a></li>
 <li><a href="https://stat.ethz.ch/R-manual/R-devel/library/boot/html/boot.ci.html">R bootstrap confidence intervals</a></li>
 <li><a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm">Confidence interval interpretation (NIST)</a></li>

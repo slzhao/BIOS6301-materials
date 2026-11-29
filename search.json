@@ -6822,7 +6822,7 @@
     "href": "course/session15/slides.html#limits-of-the-ordinary-bootstrap",
     "title": "Resampling: Bootstrap and Permutation",
     "section": "Limits of the ordinary bootstrap",
-    "text": "Limits of the ordinary bootstrap\n\n\n\n\n\n\n\nSituation\nWhy extra resamples do not solve it\n\n\n\n\nVery small samples\nThe empirical distribution may poorly represent the population\n\n\nExtremes or boundary parameters\nThe ordinary bootstrap approximation can fail\n\n\nHeavy tails\nUsual finite-variance approximations may fail even though a sampling distribution exists\n\n\nDependent rows\nIndependent row resampling destroys the study’s dependence\n\n\n\nA smooth histogram is not proof of validity. Simulation in a relevant known-truth setting can evaluate coverage; the sampling design determines the resampling unit."
+    "text": "Limits of the ordinary bootstrap\n\n\n\n\n\n\n\n\nProject example\nWhat can go wrong?\nWhat to consider\n\n\n\n\n8 patients, one unusually large SBP reduction\nRepeating or omitting that patient changes the mean greatly\nCheck the value and show sensitivity\n\n\nNo adverse events among 20 patients\nEvery ordinary bootstrap event rate is zero\nA binomial method can allow a nonzero population risk\n\n\nLargest tumour thickness in a cohort\nNo resample maximum exceeds the observed maximum\nA justified model for extremes\n\n\n3 visits from each patient\nRow sampling treats related visits as independent\nResample whole patients\n\n\n\nA smooth histogram is not proof of validity. Simulation in a relevant known-truth setting can evaluate coverage; the sampling design determines the resampling unit."
   },
   {
     "objectID": "course/session15/slides.html#the-maximum-bootstrapped",
@@ -7095,7 +7095,7 @@
     "href": "course/session15/slides.html#references",
     "title": "Resampling: Bootstrap and Permutation",
     "section": "References",
-    "text": "References\n\nR bootstrap implementation\nR bootstrap confidence intervals\nConfidence interval interpretation (NIST)\nJackknife estimates (SAS)"
+    "text": "References\n\nDESeq2 analysis and diagnostics\nR bootstrap implementation\nR bootstrap confidence intervals\nConfidence interval interpretation (NIST)\nJackknife estimates (SAS)"
   },
   {
     "objectID": "course/session15/slides.html#summary",
@@ -7151,7 +7151,7 @@
     "href": "course/session15/slides.html#real-data-project-uncertainty-in-median-tumour-thickness",
     "title": "Resampling: Bootstrap and Permutation",
     "section": "Real-data project: uncertainty in median tumour thickness",
-    "text": "Real-data project: uncertainty in median tumour thickness\nboot::melanoma contains 205 patients who underwent melanoma surgery in Odense, Denmark. Tumour thickness is recorded in millimetres.\nOur teaching analysis: estimate median tumour thickness and its uncertainty for a population represented by this cohort. This is a new analysis of the data, not a claim about the original study’s analysis.\nResample patients with replacement, compute the median each time, and use the distribution to estimate its SE and interval. This avoids deriving a statistic-specific SE formula, but still relies on a suitable sample and bootstrap.\n\nSource: R documentation for the melanoma cohort. This example uses thickness, not censored survival time."
+    "text": "Real-data project: uncertainty in median tumour thickness\nboot::melanoma contains 205 patients who underwent melanoma surgery in Odense, Denmark. Tumour thickness is recorded in millimetres.\nOur teaching analysis: estimate median tumour thickness and its uncertainty for a population represented by this cohort. This is a new analysis of the data, not a claim about the original study’s analysis.\nResample patients with replacement, compute the median each time, and use the distribution to estimate its SE and interval. This avoids deriving a statistic-specific SE formula, but still relies on a suitable sample and bootstrap.\n\nSource: R documentation for the melanoma cohort. This example uses thickness, not censored survival time.\n\nFor a median, uncertainty depends on observations near the middle. A few very large values can inflate the variance without greatly changing the median or its bootstrap SE. We compare variability for a mean difference below."
   },
   {
     "objectID": "course/session15/slides.html#a-bootstrap-project-in-a-few-lines",
@@ -7334,6 +7334,48 @@
     "title": "Resampling: Bootstrap and Permutation",
     "section": "Project example: the SBP treatment trial",
     "text": "Project example: the SBP treatment trial\nReturn to our synthetic teaching trial: 30 participants receive treatment and 30 receive placebo, representing complete randomization with fixed arm sizes.\nThe outcome is SBP reduction = baseline minus 12-week SBP. A positive treatment-minus-placebo difference means greater reduction with treatment.\nOur observed mean difference is 7.19 mmHg.\nProject question: could random treatment assignment produce a difference at least this large in either direction if treatment changed nobody’s outcome?\nUse the same participants, outcomes, and mean-difference statistic as in the bootstrap example. Now the question concerns a no-effect hypothesis."
+  },
+  {
+    "objectID": "course/session15/slides.html#same-observed-effect-different-patient-variability",
+    "href": "course/session15/slides.html#same-observed-effect-different-patient-variability",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "Same observed effect, different patient variability",
+    "text": "Same observed effect, different patient variability\nConsider three constructed SBP datasets, each with 30 participants per arm. All have placebo mean 0 and treatment mean 6 mmHg of reduction.\n\n\n\nDataset\nPlacebo SD\nTreatment SD\nMean difference\n\n\n\n\nBoth less variable\n4\n4\n6\n\n\nPlacebo more variable\n16\n4\n6\n\n\nBoth more variable\n16\n16\n6\n\n\n\nTo isolate variability, rescale each arm’s observed deviations from its mean. Keep the distribution’s shape and sample size, then set the means to 0 and 6. These are teaching comparisons, not three new clinical studies.\nPredict: which dataset will give the widest bootstrap interval?"
+  },
+  {
+    "objectID": "course/session15/slides.html#bootstrap-larger-spread-wider-uncertainty",
+    "href": "course/session15/slides.html#bootstrap-larger-spread-wider-uncertainty",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "Bootstrap: larger spread, wider uncertainty",
+    "text": "Bootstrap: larger spread, wider uncertainty\nFor each dataset, use bootstrap_once() and 2,000 repetitions with seed 1541. The same sampled row positions make the comparison easier to see.\n\n\n\n\n\n\n\nBootstrap SE\n95% lower\n95% upper\n\n\n\n\nBoth less variable\n0.98\n4.07\n7.90\n\n\nPlacebo more variable\n2.88\n0.33\n11.51\n\n\nBoth more variable\n3.92\n-1.71\n13.59\n\n\n\n\n\nSame effect and sample size, but more variable outcomes give more uncertain mean differences here. More bootstrap repetitions cannot remove that uncertainty."
+  },
+  {
+    "objectID": "course/session15/slides.html#eight-participants-one-large-response",
+    "href": "course/session15/slides.html#eight-participants-one-large-response",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "Eight participants, one large response",
+    "text": "Eight participants, one large response\nHypothetical SBP reductions are mostly 5–8 mmHg, with one value of 35.\n\nsmall_change &lt;- c(5, 6, 6, 7, 7, 8, 8, 35)\nset.seed(1542)\nsmall_boot &lt;- replicate(n = 2000, expr = mean(x = sample(\n  x = small_change, size = length(small_change), replace = TRUE)))\nround(x = c(mean = mean(x = small_change), SE = sd(x = small_boot),\n            quantile(x = small_boot, probs = c(0.025, 0.975))), digits = 2)\n\n mean    SE  2.5% 97.5% \n10.25  3.35  6.25 17.62 \n\n\nA resample omits the value 35 with probability (7/8)8≈34%(7/8)^8 \\approx 34\\%. Other resamples include it once or several times, moving the estimate upward.\nCheck for a recording error and examine influence. A valid unusual response should not be deleted merely to narrow the interval. With eight people, we still do not know how common such responses are in the population."
+  },
+  {
+    "objectID": "course/session15/slides.html#permutation-the-same-effect-with-different-variability",
+    "href": "course/session15/slides.html#permutation-the-same-effect-with-different-variability",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "Permutation: the same effect with different variability",
+    "text": "Permutation: the same effect with different variability\nReturn to the three constructed datasets: 30 per arm and observed difference 6 mmHg. Assume complete randomization and test the sharp null in each case.\n\n\n\n\n\n\nNull SD\nExtreme / 9,999\nAdjusted p-value\n\n\n\n\nBoth less variable\n1.28\n0\n0.0001\n\n\nPlacebo more variable\n3.06\n474\n0.0475\n\n\nBoth more variable\n4.15\n1522\n0.1523\n\n\n\n\n\nWe use permute_once() with the same 9,999 label shuffles in each dataset. Larger outcome variability widens these null distributions. A difference of 6 is less unusual here, so the p-value increases.\nThis compares evidence in three fixed datasets. It does not estimate power, which would require generating many new trials as in Session 14."
+  },
+  {
+    "objectID": "course/session15/slides.html#unequal-variability-the-null-still-matters",
+    "href": "course/session15/slides.html#unequal-variability-the-null-still-matters",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "Unequal variability: the null still matters",
+    "text": "Unequal variability: the null still matters\nSuppose an observational study compares 10 patients at one clinic with 40 at another. Their SBP-reduction SDs are 16 and 4 mmHg.\n\n\n\n\n\n\n\nQuestion\nAppropriate reasoning\n\n\n\n\nHow uncertain is the mean difference?\nBootstrap within clinics, preserving each clinic’s spread and sample size\n\n\nAre the population means equal?\nEqual means can coexist with different variances; labels are not automatically exchangeable\n\n\nWould treatment change nobody’s outcome in a randomized trial?\nFollow the actual randomization to test that sharp null\n\n\n\nFor independent samples, mean-difference variance is approximately s12/n1+s22/n2s_1^2/n_1 + s_2^2/n_2. A small, highly variable group can dominate uncertainty.\nFor an observational equal-means comparison, consider Welch’s method or a justified studentized permutation procedure. A raw label shuffle is not a general solution to unequal variances."
+  },
+  {
+    "objectID": "course/session15/slides.html#rna-seq-project-are-the-de-results-stable",
+    "href": "course/session15/slides.html#rna-seq-project-are-the-de-results-stable",
+    "title": "Resampling: Bootstrap and Permutation",
+    "section": "RNA-seq project: are the DE results stable?",
+    "text": "RNA-seq project: are the DE results stable?\nExample: bulk RNA-seq with 6 independent biological samples per condition. Run DESeq2 with an appropriate design, then distinguish these questions:\n\n\n\n\n\n\n\nQuestion\nPossible additional check\n\n\n\n\nDo fold-change directions and gene rankings persist?\nBootstrap whole biological samples within conditions and refit\n\n\nDoes one sample drive a finding?\nExamine influence and leave-one-sample-out sensitivity\n\n\nWhat results arise under no condition association?\nPermute condition labels only when the design justifies it, then refit\n\n\n\nKeep each sample’s whole gene-count column and metadata together. Preserve pairs and batches. Do not resample genes or individual cells as independent donors.\nReport stability separately from DESeq2’s adjusted p-values. A gene selected in 80% of resamples does not have an 80% probability of being truly DE. With few biological replicates, resampling cannot replace independent validation."
   },
   {
     "objectID": "course/session14/index.html",
