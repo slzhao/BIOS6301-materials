@@ -233,6 +233,10 @@ Source: [R documentation for the melanoma cohort](https://stat.ethz.ch/R-manual/
 This example uses thickness, not censored survival time.
 :::
 
+For a median, uncertainty depends on observations near the middle. A few very
+large values can inflate the variance without greatly changing the median
+or its bootstrap SE. We compare variability for a mean difference below.
+
 ## A bootstrap project in a few lines {.smaller}
 
 ```{r}
@@ -474,6 +478,76 @@ separate evaluation, such as simulation under a known data-generating mechanism.
 :::
 
 
+## Same observed effect, different patient variability {.smaller}
+
+Consider three **constructed SBP datasets**, each with 30 participants per arm.
+All have placebo mean 0 and treatment mean 6 mmHg of reduction.
+
+```{r}
+#| label: spread-examples-setup
+#| include: false
+# Standardize the observed within-arm deviations, then change only their scale.
+z_ctrl <- as.numeric(scale(x = trial$reduction[trial$arm == "Placebo"]))
+z_trt <- as.numeric(scale(x = trial$reduction[trial$arm == "Treatment"]))
+make_spread_trial <- function(sd_ctrl, sd_trt) {
+  data.frame(arm = rep(x = c("Placebo", "Treatment"), each = 30),
+             reduction = c(sd_ctrl * z_ctrl, 6 + sd_trt * z_trt))
+}
+spread_trials <- list(
+  "Both less variable" = make_spread_trial(sd_ctrl = 4, sd_trt = 4),
+  "Placebo more variable" = make_spread_trial(sd_ctrl = 16, sd_trt = 4),
+  "Both more variable" = make_spread_trial(sd_ctrl = 16, sd_trt = 16))
+spread_boot <- lapply(X = spread_trials, FUN = function(data) {
+  set.seed(1541) # Same draws across scenarios, outside replicate().
+  replicate(n = 2000, expr = bootstrap_once(data = data))
+})
+spread_boot_summary <- do.call(rbind, lapply(X = spread_boot, FUN = function(x)
+  c(SE = sd(x = x), lower = unname(quantile(x = x, probs = 0.025)),
+    upper = unname(quantile(x = x, probs = 0.975)))))
+spread_plot <- data.frame(
+  estimate = unlist(x = spread_boot, use.names = FALSE),
+  scenario = factor(rep(x = names(spread_boot), each = 2000),
+                    levels = names(spread_boot)))
+```
+
+| Dataset | Placebo SD | Treatment SD | Mean difference |
+|---|---:|---:|---:|
+| Both less variable | 4 | 4 | 6 |
+| Placebo more variable | 16 | 4 | 6 |
+| Both more variable | 16 | 16 | 6 |
+
+To isolate variability, rescale each arm's observed deviations from its mean.
+Keep the distribution's shape and sample size, then set the means to 0 and 6.
+These are teaching comparisons, not three new clinical studies.
+
+**Predict:** which dataset will give the widest bootstrap interval?
+
+## Bootstrap: larger spread, wider uncertainty {.smaller}
+
+For each dataset, use `bootstrap_once()` and 2,000 repetitions with seed 1541.
+The same sampled row positions make the comparison easier to see.
+
+```{r}
+#| label: spread-bootstrap-plot
+#| echo: false
+#| fig-width: 10
+#| fig-height: 2.4
+ggplot(data = spread_plot, mapping = aes(x = estimate)) +
+  geom_histogram(binwidth = 0.6, fill = gold, colour = "white") +
+  geom_vline(xintercept = 6, linetype = 2) +
+  facet_wrap(facets = ~scenario, nrow = 1) +
+  labs(x = "Bootstrap mean difference (mmHg); dashed line = observed 6", y = "Resamples")
+```
+
+```{r}
+#| echo: false
+knitr::kable(x = spread_boot_summary, digits = 2,
+             col.names = c("Bootstrap SE", "95% lower", "95% upper"))
+```
+
+Same effect and sample size, but more variable outcomes give more uncertain
+mean differences here. More bootstrap repetitions cannot remove that uncertainty.
+
 ## Optional: Bootstrap stability {.smaller}
 
 More resamples reduce computational variation; they do not add participants
@@ -500,15 +574,36 @@ Check endpoints across documented seeds and larger `B`; keep all runs, not the b
 
 ## Limits of the ordinary bootstrap {.smaller}
 
-| Situation | Why extra resamples do not solve it |
-|---|---|
-| Very small samples | The empirical distribution may poorly represent the population |
-| Extremes or boundary parameters | The ordinary bootstrap approximation can fail |
-| Heavy tails | Usual finite-variance approximations may fail even though a sampling distribution exists |
-| Dependent rows | Independent row resampling destroys the study's dependence |
+| Project example | What can go wrong? | What to consider |
+|---|---|---|
+| 8 patients, one unusually large SBP reduction | Repeating or omitting that patient changes the mean greatly | Check the value and show sensitivity |
+| No adverse events among 20 patients | Every ordinary bootstrap event rate is zero | A binomial method can allow a nonzero population risk |
+| Largest tumour thickness in a cohort | No resample maximum exceeds the observed maximum | A justified model for extremes |
+| 3 visits from each patient | Row sampling treats related visits as independent | Resample whole patients |
 
 A smooth histogram is not proof of validity. Simulation in a relevant known-truth
 setting can evaluate coverage; the sampling design determines the resampling unit.
+
+## Eight participants, one large response {.smaller}
+
+Hypothetical SBP reductions are mostly 5–8 mmHg, with one value of 35.
+
+```{r}
+#| label: small-sample-bootstrap
+small_change <- c(5, 6, 6, 7, 7, 8, 8, 35)
+set.seed(1542)
+small_boot <- replicate(n = 2000, expr = mean(x = sample(
+  x = small_change, size = length(small_change), replace = TRUE)))
+round(x = c(mean = mean(x = small_change), SE = sd(x = small_boot),
+            quantile(x = small_boot, probs = c(0.025, 0.975))), digits = 2)
+```
+
+A resample omits the value 35 with probability $(7/8)^8 \approx 34\%$.
+Other resamples include it once or several times, moving the estimate upward.
+
+Check for a recording error and examine influence. A valid unusual response
+should not be deleted merely to narrow the interval. With eight people, we
+still do not know how common such responses are in the population.
 
 ## The maximum, bootstrapped {.smaller}
 
@@ -721,6 +816,50 @@ all assignments, including the observed one, with no extra +1 correction.
 With P = 999 and no sampled statistic as extreme, report the adjusted Monte Carlo p-value 0.001 and its limited resolution. Increase P if finer resolution is needed; do not report p = 0.
 :::
 
+
+## Permutation: the same effect with different variability {.smaller}
+
+Return to the three constructed datasets: 30 per arm and observed difference
+6 mmHg. Assume complete randomization and test the sharp null in each case.
+
+```{r}
+#| label: spread-permutation-results
+#| echo: false
+spread_perm <- lapply(X = spread_trials, FUN = function(data) {
+  set.seed(1543)
+  replicate(n = 9999, expr = permute_once(data = data))
+})
+spread_perm_summary <- do.call(rbind, lapply(X = spread_perm, FUN = function(x)
+  c(null_SD = sd(x = x), extreme = sum(abs(x) >= 6 - 1e-12),
+    p_value = (1 + sum(abs(x) >= 6 - 1e-12)) / (length(x) + 1))))
+knitr::kable(x = spread_perm_summary, digits = c(2, 0, 4),
+             col.names = c("Null SD", "Extreme / 9,999", "Adjusted p-value"))
+```
+
+We use `permute_once()` with the same 9,999 label shuffles in each dataset.
+Larger outcome variability widens these null distributions. A difference of
+6 is less unusual here, so the p-value increases.
+
+This compares evidence in three fixed datasets. It does not estimate power,
+which would require generating many new trials as in Session 14.
+
+## Unequal variability: the null still matters {.smaller}
+
+Suppose an observational study compares 10 patients at one clinic with 40 at
+another. Their SBP-reduction SDs are 16 and 4 mmHg.
+
+| Question | Appropriate reasoning |
+|---|---|
+| How uncertain is the mean difference? | Bootstrap within clinics, preserving each clinic's spread and sample size |
+| Are the population means equal? | Equal means can coexist with different variances; labels are not automatically exchangeable |
+| Would treatment change nobody's outcome in a randomized trial? | Follow the actual randomization to test that sharp null |
+
+For independent samples, mean-difference variance is approximately
+$s_1^2/n_1 + s_2^2/n_2$. A small, highly variable group can dominate uncertainty.
+
+For an observational equal-means comparison, consider Welch's method or a
+justified studentized permutation procedure. A raw label shuffle is not a
+general solution to unequal variances.
 
 ## Interpret a permutation result {.smaller}
 
@@ -1035,6 +1174,24 @@ the randomization assumptions of a paired permutation test.
 More resamples cannot repair an inappropriate unit, biased sample, or invalid
 reassignment rule. Choose the analysis before inspecting favorable results.
 
+## RNA-seq project: are the DE results stable? {.smaller}
+
+Example: bulk RNA-seq with 6 independent biological samples per condition.
+Run DESeq2 with an appropriate design, then distinguish these questions:
+
+| Question | Possible additional check |
+|---|---|
+| Do fold-change directions and gene rankings persist? | Bootstrap whole biological samples within conditions and refit |
+| Does one sample drive a finding? | Examine influence and leave-one-sample-out sensitivity |
+| What results arise under no condition association? | Permute condition labels only when the design justifies it, then refit |
+
+Keep each sample's whole gene-count column and metadata together. Preserve
+pairs and batches. Do not resample genes or individual cells as independent donors.
+
+Report stability separately from DESeq2's adjusted p-values. A gene selected
+in 80% of resamples does not have an 80% probability of being truly DE.
+With few biological replicates, resampling cannot replace independent validation.
+
 ## Guided lab and exit check {.smaller}
 
 1. Reuse Session 14's fixed weight-loss dataset; review the three functions.
@@ -1052,6 +1209,7 @@ not add patients? Why is a permutation rejection fraction not estimated power?
 ## References {.smaller}
 
 
+- [DESeq2 analysis and diagnostics](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html)
 - [R bootstrap implementation](https://stat.ethz.ch/R-manual/R-devel/library/boot/html/boot.html)
 - [R bootstrap confidence intervals](https://stat.ethz.ch/R-manual/R-devel/library/boot/html/boot.ci.html)
 - [Confidence interval interpretation (NIST)](https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm)
