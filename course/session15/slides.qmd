@@ -872,6 +872,93 @@ general solution to unequal variances.
 For an observational comparison, do not interpret a significant label-permutation
 result as evidence of a causal treatment effect.
 
+## The general principle: flexible statistic, justified shuffle {.smaller}
+
+**We can calculate a permutation distribution for almost any statistic.
+Whether it gives a valid p-value depends on whether the shuffle represents
+the intended null hypothesis.**
+
+The statistic could be a mean difference, a difference in upper percentiles,
+or a score from a more complicated analysis. We recompute it after every shuffle.
+
+| What can change? | What must remain justified? |
+|---|---|
+| The statistic used to summarize a difference | The null hypothesis and the allowed reassignments |
+| A simple calculation or a fitted analysis | The sampling unit, pairing, and other design restrictions |
+
+A permutation test is a formal test. Randomization or exchangeability supplies
+its justification. Equality of one summary alone may not permit label shuffling.
+
+Prespecify the statistic. Repeat any label-dependent fitting or selection
+inside each permutation.
+
+## Example: recovery time for patients who recover slowly {.smaller}
+
+A trial randomly assigns **40 patients to each of two care protocols**.
+All recovery times are observed. There is no censoring in this example.
+
+The clinical question concerns slow recovery, so prespecify the **90th percentile**:
+the time by which roughly 90% of patients have recovered.
+
+```{r}
+#| label: recovery-permutation-setup
+#| include: false
+# Synthetic positive, right-skewed outcomes; log-normal is a teaching assumption.
+set.seed(1551)
+recovery <- data.frame(
+  arm = rep(x = c("Standard", "New"), each = 40),
+  days = c(rlnorm(n = 40, meanlog = log(10), sdlog = 0.55),
+           rlnorm(n = 40, meanlog = log(8), sdlog = 0.40)))
+q90_diff <- function(data) {
+  unname(quantile(x = data$days[data$arm == "New"], probs = 0.9) -
+         quantile(x = data$days[data$arm == "Standard"], probs = 0.9))
+}
+recovery_q90 <- c(
+  Standard = unname(quantile(x = recovery$days[recovery$arm == "Standard"], probs = 0.9)),
+  New = unname(quantile(x = recovery$days[recovery$arm == "New"], probs = 0.9)))
+recovery_observed <- q90_diff(data = recovery)
+set.seed(1552)
+recovery_perm <- replicate(n = 9999, expr = {
+  shuffled <- recovery
+  shuffled$arm <- sample(x = recovery$arm, size = nrow(recovery), replace = FALSE)
+  q90_diff(data = shuffled)
+})
+recovery_extreme <- sum(abs(recovery_perm) >= abs(recovery_observed) - 1e-12)
+recovery_p <- (recovery_extreme + 1) / (length(recovery_perm) + 1)
+```
+
+| Synthetic teaching data | 90th percentile of recovery time |
+|---|---:|
+| Standard protocol | `r round(recovery_q90["Standard"], 2)` days |
+| New protocol | `r round(recovery_q90["New"], 2)` days |
+
+Our statistic is **new minus standard**:
+`r round(recovery_observed, 2)` days. A negative value favors faster recovery.
+
+These synthetic times use a log-normal model to illustrate positive, right-skewed
+data. The 90th percentile describes patient outcomes, not a confidence level.
+
+## Same permutation logic, a different statistic {.smaller}
+
+**Sharp null:** the protocol changes no patient's recovery time.
+Complete randomization permits reassigning the 40 new and 40 standard labels.
+
+1. Keep each patient's recovery time fixed and shuffle protocol labels.
+2. Recalculate each group's 90th percentile and their difference.
+3. Repeat 9,999 times and count differences at least as far from zero as observed.
+
+In our executed example, **`r recovery_extreme`** shuffled differences are at least
+as extreme. The two-sided adjusted p-value is
+**(`r recovery_extreme` + 1) / 10,000 = `r sprintf("%.4f", recovery_p)`**.
+
+This gives little evidence against the null. It does not establish equivalence.
+
+We used the same test-building steps as for a mean difference, without deriving
+a new reference-distribution formula for the 90th-percentile difference.
+
+The justification comes from randomization and the sharp null. For observational
+groups, equality of their 90th percentiles alone would not justify this shuffle.
+
 ## Optional: Monte Carlo p-value uncertainty {.smaller}
 
 ```{r}
@@ -1210,6 +1297,7 @@ not add patients? Why is a permutation rejection fraction not estimated power?
 
 
 - [DESeq2 analysis and diagnostics](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html)
+- [Exact and asymptotically robust permutation tests](https://arxiv.org/abs/1304.5939)
 - [R bootstrap implementation](https://stat.ethz.ch/R-manual/R-devel/library/boot/html/boot.html)
 - [R bootstrap confidence intervals](https://stat.ethz.ch/R-manual/R-devel/library/boot/html/boot.ci.html)
 - [Confidence interval interpretation (NIST)](https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm)
