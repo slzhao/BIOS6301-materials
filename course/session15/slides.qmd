@@ -112,6 +112,7 @@ draws. The resampling unit and the study design still require justification.
 | 6 | Practical method choices and reporting |
 
 The core route is one bootstrap, one permutation test, and a paired-data example.
+Detailed cluster code and slides marked Optional are extensions.
 Cross-validation follows regression and prediction in Session 16.
 
 # 1 · Resampling targets {.section-divider}
@@ -429,7 +430,9 @@ mean(boot_mean) - obs_mean    # bootstrap estimate of bias
 . . .
 
 ::: {.smaller}
-This is bias relative to the empirical distribution of the observed sample. It is not the true bias measured against a known population parameter in Session 14.
+For this mean difference, the exact bootstrap bias is zero. A small nonzero
+value here reflects finite Monte Carlo sampling. For other statistics, this
+calculation can estimate bias under the empirical distribution.
 :::
 
 
@@ -561,7 +564,7 @@ boot_interval <- function(seed, B = 1000) {
 }
 ```
 
-## Compare interval endpoints across seeds {.smaller}
+## Optional: compare interval endpoints across seeds {.smaller}
 
 ```{r}
 #| label: bootstrap-stability-runs
@@ -640,7 +643,7 @@ Optional package syntax for the same within-arm bootstrap:
 # boot: the classical implementation. Statistic takes (data, indices).
 library(boot)
 b <- boot(data = trial, statistic = function(data, i) mean_diff(data = data[i, ]),
-          R = 10000, strata = trial$arm)
+          R = 10000, strata = factor(x = trial$arm))
 boot.ci(boot.out = b, type = "perc")
 
 # rsample: tidymodels. Resamples as a tibble of splits.
@@ -653,7 +656,7 @@ bootstraps(data = trial, times = 1000, strata = arm)
 ::: {.smaller}
 `type = "perc"` requests the **percentile interval** taught earlier, using the
 2.5th and 97.5th percentiles of the bootstrap estimates for a 95% interval.
-`strata = trial$arm` keeps bootstrap sampling within each treatment arm.
+`strata = factor(x = trial$arm)` keeps bootstrap sampling within each arm.
 :::
 
 
@@ -760,32 +763,6 @@ from zero as the observed value, including both tails.
 :::
 
 
-## Optional: exact enumeration {.smaller}
-
-With 4 patients per arm there are only `choose(8, 4)` = **70** possible label
-assignments. You can enumerate **all** of them:
-
-```{r}
-#| label: exact-perm
-small <- trial[c(1:4, 31:34), c("id", "arm", "reduction")]
-obs_small <- mean_diff(data = small)
-
-combos <- combn(8, 4)                    # every way to choose 4 "Treatment"
-exact <- apply(combos, 2, function(k) mean(small$reduction[k]) -
-                                      mean(small$reduction[-k]))
-
-ncol(combos)                             # the entire reference set
-round(mean(abs(exact) >= abs(obs_small) - 1e-12), 4)    # exact two-sided p-value
-```
-
-. . .
-
-::: {.smaller}
-With 30 per arm there are `choose(60, 30)` ≈ 1.2 × 10^17^. So you
-sample from them instead — that is all "Monte Carlo permutation" means.
-:::
-
-
 ## A permutation *p*-value is never zero {.smaller}
 
 ```{r}
@@ -798,16 +775,16 @@ n_extreme                                        # out of 999
 
 ```{r}
 #| label: perm-p2
-c(wrong = n_extreme / P,
-  right = (n_extreme + 1) / (P + 1))
+c(raw_tail_estimate = n_extreme / P,
+  adjusted_test_p = (n_extreme + 1) / (P + 1))
 ```
 
 . . .
 
 ::: {.smaller}
-For P independent, uniformly sampled allowed assignments, include the observed
-assignment using `(extreme + 1) / (P + 1)`. Exact enumeration instead counts
-all assignments, including the observed one, with no extra +1 correction.
+The raw fraction estimates the full permutation tail probability. For the
+test with P independent, uniformly sampled assignments, use `(extreme + 1) / (P + 1)`.
+Exact enumeration counts all assignments, including the observed one, with no extra +1.
 :::
 
 . . .
@@ -959,13 +936,39 @@ a new reference-distribution formula for the 90th-percentile difference.
 The justification comes from randomization and the sharp null. For observational
 groups, equality of their 90th percentiles alone would not justify this shuffle.
 
+## Optional: exact enumeration {.smaller}
+
+With 4 patients per arm there are only `choose(8, 4)` = **70** possible label
+assignments. You can enumerate **all** of them:
+
+```{r}
+#| label: exact-perm
+small <- trial[c(1:4, 31:34), c("id", "arm", "reduction")]
+obs_small <- mean_diff(data = small)
+
+combos <- combn(8, 4)                    # every way to choose 4 "Treatment"
+exact <- apply(combos, 2, function(k) mean(small$reduction[k]) -
+                                      mean(small$reduction[-k]))
+
+ncol(combos)                             # the entire reference set
+round(mean(abs(exact) >= abs(obs_small) - 1e-12), 4)    # exact two-sided p-value
+```
+
+. . .
+
+::: {.smaller}
+With 30 per arm there are `choose(60, 30)` ≈ 1.2 × 10^17^. So you
+sample from them instead — that is all "Monte Carlo permutation" means.
+:::
+
+
 ## Optional: Monte Carlo p-value uncertainty {.smaller}
 
 ```{r}
 extreme <- sum(abs(perm_stat) >= abs(obs_mean) - 1e-12)
 c(adjusted_p = (extreme + 1) / (P + 1),
   min_reportable = 1 / (P + 1))
-binom.test(extreme, P)$conf.int
+binom.test(x = extreme, n = P)$conf.int
 ```
 
 The interval describes the tail probability estimated by independent random
@@ -993,7 +996,61 @@ the actual randomization; an arbitrary blocking variable does not establish vali
 
 # 5 · Choosing the resampling unit {.section-divider}
 
-## A repeated-visit illustration: three visits each {.smaller}
+## The resampling unit {.smaller}
+
+| Design | Bootstrap or validation unit | Permutation restriction |
+|---|---|---|
+| Independent participants | Participant | Allowed participant assignments |
+| Repeated visits | Participant with all visits | Keep one treatment per participant |
+| Cluster randomized | Clinic or other randomized cluster | Reassign at cluster level |
+| Matched pairs | Pair | Swap labels within pairs when justified |
+| Time series | Dependence-preserving blocks or temporal splits | Requires a justified dependence model |
+
+Sampling, randomization, and prediction targets can imply different rules.
+State the rule before using `sample()`.
+
+
+## Paired measurements: bootstrap the change {.smaller}
+
+For the treatment arm, estimate mean **baseline minus 12-week SBP**.
+Each participant contributes one paired change.
+
+```{r}
+#| label: paired-change-bootstrap
+treated <- trial[trial$arm == "Treatment", ]
+change <- treated$sbp_0 - treated$sbp_12
+set.seed(1530)
+boot_change <- replicate(n = 2000, expr =
+  mean(x = sample(x = change, size = length(change), replace = TRUE)))
+round(c(mean_change = mean(change), SE = sd(boot_change),
+        quantile(boot_change, c(.025, .975))), 2)
+```
+
+Sampling changes preserves the pairing. Sampling baseline and follow-up values
+separately would break it. This estimates change within one arm, **not a causal
+treatment effect** relative to a control group.
+
+## A paired permutation test needs a justified rule {.smaller}
+
+In a randomized matched-pair experiment, one member of each pair receives each
+treatment. Under the sharp null, swap treatment labels **within each pair**
+according to the assignment scheme.
+
+For a difference statistic, a within-pair swap reverses the sign of that pair's
+difference. It does not move a person's outcome into a different pair.
+
+Before-and-after measurements alone do not justify random swapping of time labels.
+Sign-flipping observational changes requires a suitable null model, such as
+independent differences symmetric about zero.
+
+The bootstrap can describe uncertainty in a mean change without establishing
+the randomization assumptions of a paired permutation test.
+
+## Optional extension: three visits per patient {.smaller}
+
+This separate synthetic dataset uses follow-up **SBP levels**, not reductions.
+Each patient has three visits. A negative treatment-minus-placebo difference
+means lower SBP with treatment. The remaining cluster-code slides are optional.
 
 ```{r}
 #| label: long-head
@@ -1144,34 +1201,21 @@ p_rows <- replicate(n = 999, expr = {
 
 ```{r}
 #| label: perm-patient-unit
+set.seed(33)
 p_pats <- replicate(n = 999, expr = {
   assigned <- sample(x = arm_by_id, size = length(arm_by_id), replace = FALSE)
   s <- assigned[match(trial_long$id, ids)]      # join by ID, not row order
   mean(trial_long$sbp[s == "Treatment"]) - mean(trial_long$sbp[s == "Placebo"])
 })
 
-c(p_row_unit = (sum(abs(p_rows) >= abs(obs_long)) + 1) / 1000,
-  p_patient_unit = (sum(abs(p_pats) >= abs(obs_long)) + 1) / 1000)
+c(p_row_unit = (sum(abs(p_rows) >= abs(obs_long) - 1e-12) + 1) / 1000,
+  p_patient_unit = (sum(abs(p_pats) >= abs(obs_long) - 1e-12) + 1) / 1000)
 ```
 
 ::: {.smaller}
 Compare the results and their resolution. **Randomisation happened to patients**, so the
 permutation must too.
 :::
-
-
-## The resampling unit {.smaller}
-
-| Design | Bootstrap or validation unit | Permutation restriction |
-|---|---|---|
-| Independent participants | Participant | Allowed participant assignments |
-| Repeated visits | Participant with all visits | Keep one treatment per participant |
-| Cluster randomized | Clinic or other randomized cluster | Reassign at cluster level |
-| Matched pairs | Pair | Swap labels within pairs when justified |
-| Time series | Dependence-preserving blocks or temporal splits | Requires a justified dependence model |
-
-Sampling, randomization, and prediction targets can imply different rules.
-State the rule before using `sample()`.
 
 
 # 6 · Practical resampling choices {.section-divider}
@@ -1211,42 +1255,6 @@ parameters from the observed data. Its validity depends on that fitted model.
 [R's boot documentation](https://stat.ethz.ch/R-manual/R-devel/library/boot/html/boot.html)
 describes ordinary, stratified, and parametric resampling.
 :::
-
-## Paired measurements: bootstrap the change {.smaller}
-
-For the treatment arm, estimate mean **baseline minus 12-week SBP**.
-Each participant contributes one paired change.
-
-```{r}
-#| label: paired-change-bootstrap
-treated <- trial[trial$arm == "Treatment", ]
-change <- treated$sbp_0 - treated$sbp_12
-set.seed(1530)
-boot_change <- replicate(n = 2000, expr =
-  mean(x = sample(x = change, size = length(change), replace = TRUE)))
-round(c(mean_change = mean(change), SE = sd(boot_change),
-        quantile(boot_change, c(.025, .975))), 2)
-```
-
-Sampling changes preserves the pairing. Sampling baseline and follow-up values
-separately would break it. This estimates change within one arm, **not a causal
-treatment effect** relative to a control group.
-
-## A paired permutation test needs a justified rule {.smaller}
-
-In a randomized matched-pair experiment, one member of each pair receives each
-treatment. Under the sharp null, swap treatment labels **within each pair**
-according to the assignment scheme.
-
-For a difference statistic, a within-pair swap reverses the sign of that pair's
-difference. It does not move a person's outcome into a different pair.
-
-Before-and-after measurements alone do not justify random swapping of time labels.
-Sign-flipping observational changes requires a suitable null model, such as
-independent differences symmetric about zero.
-
-The bootstrap can describe uncertainty in a mean change without establishing
-the randomization assumptions of a paired permutation test.
 
 ## Choosing and reporting the analysis {.smaller}
 
