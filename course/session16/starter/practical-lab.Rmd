@@ -1,57 +1,89 @@
 ---
-title: "Session 16 lab: Models, validation, and course review"
+title: "Session 16 lab: Regression, Cross-Validation, and Course Summary"
 output: html_document
 ---
 
 ## How to use this starter
 
-The setup runs as supplied. Exercise chunks are disabled with `eval=FALSE` so the
-unfinished starter can render. Replace each TODO, remove that option, and render
-again. A successful render of the untouched starter is not completion.
+Copy this file and the accompanying `data/` folder into `work/session16/` in
+your personal project. The supplied setup runs as written. Exercise chunks
+use `eval=FALSE` until you replace the TODOs and enable them. Rendering an
+unfinished starter does not complete the lab. Use the workflow reference.
 
-## Supplied synthetic data and helpers
+## 1. Prepare and explore
+
+State the adjusted-comparison and new-participant prediction questions.
+One row is one participant. Explain why these input checks and the join matter.
 
 ```{r}
-# Synthetic teaching participants; no real patient records.
-set.seed(6301)
-n <- 80
-trial <- data.frame(id = sprintf("P%03d", seq_len(n)),
-  arm = factor(rep(c("Control", "Treatment"), each = n / 2)),
-  age = round(rnorm(n, 60, 9)), sbp_0 = rnorm(n, 145, 12))
-trial$sbp_12 <- 25 + .8 * trial$sbp_0 + .1 * (trial$age - 60) -
-  7 * (trial$arm == "Treatment") + rnorm(n, 0, 7)
-trial$response <- rbinom(n, 1, plogis(-.5 + .8 * (trial$arm == "Treatment") -
-                                     .025 * (trial$sbp_0 - 145)))
-trial$sbp_0[c(5, 29, 61)] <- NA_real_
+participants <- read.csv("data/participants.csv", stringsAsFactors = FALSE)
+followup <- read.csv("data/followup.csv", stringsAsFactors = FALSE)
+stopifnot(nrow(participants) == 80L, nrow(followup) == 80L,
+          !anyNA(participants$id), !anyNA(followup$id),
+          !anyDuplicated(participants$id), !anyDuplicated(followup$id),
+          setequal(participants$id, followup$id))
 ```
 
-## 1. Define and fit the analysis
 
-Specify the model sbp_12 ~ sbp_0 + age + arm. Define complete cases using those model variables, retain excluded IDs, and set Control as the reference. Fit with na.fail, extract an estimate/interval table, and check the analysis count. Inspect the supplied model-matrix check.
+```{r}
+trial <- merge(participants, followup, by = "id", sort = FALSE)
+trial <- trial[match(participants$id, trial$id), ]
+rownames(trial) <- NULL
+stopifnot(nrow(trial) == nrow(participants),
+          identical(trial$id, participants$id))
+```
+
+
+```{r}
+vars <- c("id", "arm", "sbp_0", "age", "sbp_12")
+stopifnot(all(trial$arm %in% c("Control", "Treatment")))
+keep <- complete.cases(trial[, vars])
+analysis <- trial[keep, vars]
+analysis$arm <- factor(analysis$arm, levels = c("Control", "Treatment"))
+stopifnot(nrow(analysis) == 80L, !anyNA(analysis))
+c(available = nrow(trial), analysed = nrow(analysis), excluded = sum(!keep))
+```
+
 
 ```{r, eval=FALSE}
-# TODO: define keep and analysis, inspect model.matrix(), fit lm(), and extract results.
-# Supplied check, after defining fit and analysis:
+# TODO: inspect types, group sizes, and ranges.
+# TODO: summarize SBP by arm and plot baseline against follow-up SBP.
+# Label units, distinguish arms, and describe what you see.
+```
+
+
+## 2. Fit and inspect
+
+Fit `sbp_12 ~ sbp_0 + age + arm` with Control as the reference and `na.fail`. Inspect the design matrix, extract estimates and confidence intervals, and explain the coefficient table and fit summary. Verify the fitted sample and `X %*% coef(fit)`, then interpret the treatment coefficient in mmHg.
+
+```{r, eval=FALSE}
+f <- sbp_12 ~ sbp_0 + age + arm
+# TODO: fit <- lm(...), extract coef() and confint(), and build results.
+# TODO: inspect coef(summary(fit)), summary(fit)$sigma, and summary(fit)$r.squared.
+# Explain what each describes and why these do not replace held-out evaluation.
 X <- model.matrix(fit)
 stopifnot(nobs(fit) == nrow(analysis),
   isTRUE(all.equal(as.numeric(X %*% coef(fit)), as.numeric(fitted(fit)))))
+# Interpret armTreatment and state the limits of the interpretation.
 ```
 
-Interpret the result and state its limitations.
 
-## 2. Predict and diagnose
+## 3. Predict and diagnose
 
-Predict for baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Create an ID-linked diagnostic table and inspect residual and influence plots.
+Predict for baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Inspect residual, Q–Q, and influence plots, check prediction inputs, and retain IDs in a diagnostic table.
 
 ```{r, eval=FALSE}
-# TODO: construct new_people, use predict() twice, and link diagnostics to analysis$id.
+# TODO: construct new_people with matching predictor names and factor levels.
+# TODO: compare predict(..., interval="confidence") and interval="prediction".
+# TODO: make diagnostics with analysis$id, fitted(fit), and residuals(fit).
+# Draw residual, Q-Q, and Cook's-distance plots and discuss their limits.
+# Check the ranges and factor levels of new_people before interpreting predictions.
 ```
 
-Interpret the result and state its limitations.
 
-## 3. Construct checked folds
+## 4. Validate predictions
 
-Return to all 80 participants in trial, including the three missing baseline values. Use the supplied make_folds() to create five folds stratified by arm. Check unique IDs, fold counts, and disjoint training/assessment IDs. Trace one split before repeating it.
+Use the supplied fold helper on the same 80 participants. Trace one split, complete the CV function, and check disjoint IDs, finite predictions, and one assessment per participant. Compare pooled RMSE with a training-mean benchmark on identical folds.
 
 ```{r}
 make_folds <- function(arm, k = 5L) {
@@ -64,76 +96,81 @@ make_folds <- function(arm, k = 5L) {
 }
 ```
 
-```{r, eval=FALSE}
-cv_data <- trial[, c("id", "arm", "age", "sbp_0", "sbp_12")]
+
+```{r}
+cv_data <- analysis
 set.seed(1651)
 fold <- make_folds(cv_data$arm)
-# TODO: explain each of these checks.
 stopifnot(!anyDuplicated(cv_data$id), length(fold) == nrow(cv_data),
-          setequal(unique(fold), 1:5), sum(is.na(cv_data$sbp_0)) == 3L)
-for (k in 1:5)
-  stopifnot(length(intersect(cv_data$id[fold == k],
-                            cv_data$id[fold != k])) == 0L)
+          setequal(unique(fold), 1:5), !anyNA(cv_data))
 table(fold, cv_data$arm)
 ```
 
 
-## 4. Predict held-out participants
+```{r, eval=FALSE}
+train <- cv_data[fold != 1, ]
+assess <- cv_data[fold == 1, ]
+stopifnot(!any(train$id %in% assess$id))
+# TODO: fit fold_fit on train, then predict assess.
+# State which rows estimate the coefficients and which rows assess prediction.
+```
 
-Complete cv_predict(data, fold) using the scaffold. Within each fold, estimate baseline imputation from training rows only, fit the regression, and predict assessment rows. Preserve one finite prediction per participant. Compare pooled RMSE with a training-mean benchmark using identical folds.
 
 ```{r, eval=FALSE}
 cv_predict <- function(data, fold) {
   stopifnot(!anyDuplicated(data$id), length(fold) == nrow(data),
-            !anyNA(fold), length(unique(fold)) >= 2L)
+            !anyNA(fold), length(unique(fold)) >= 2L, !anyNA(data))
   pred <- rep(NA_real_, nrow(data))
   seen <- integer(nrow(data))
   for (k in sort(unique(fold))) {
     test <- fold == k
     train <- data[!test, ]; assess <- data[test, ]
-    # TODO: estimate m from training baseline values; reject a nonfinite m.
-    # TODO: fill missing baseline in train and assess using that same m.
-    # TODO: fit fold_fit on train with na.fail; predict assess into pred[test].
+    stopifnot(!any(train$id %in% assess$id))
+    # TODO: fit fold_fit using train and na.fail.
+    # TODO: predict assess into pred[test].
     seen[test] <- seen[test] + 1L
   }
   stopifnot(all(seen == 1L), all(is.finite(pred)))
   pred
 }
-# TODO: call cv_predict(), build the training-mean benchmark, and compute RMSE.
-# Pool participant squared errors before taking the square root.
+# TODO: held_out <- cv_predict(cv_data, fold)
 ```
 
-
-## 5. Audit leakage and validation design
-
-Compare with deliberately global imputation using the same folds. Explain the information leak regardless of the direction of the RMSE difference. State how splits change for repeated visits, a new clinic, or future observations. Repeated-fold sensitivity is an optional extension.
 
 ```{r, eval=FALSE}
-# TODO: create globally imputed data and use the same folds.
-# Explain the leak; the leaky score need not be lower.
+benchmark <- rep(NA_real_, nrow(cv_data))
+for (k in sort(unique(fold)))
+  benchmark[fold == k] <- mean(cv_data$sbp_12[fold != k])
+rmse <- function(observed, predicted) sqrt(mean((observed - predicted)^2))
+# TODO: build scores comparing model and benchmark RMSE on the same rows.
+# Explain the units and why fitted(fit) cannot replace held_out.
 ```
 
 
-## Course recap and workflow audit
+## 5. Review the workflow
 
-Review the course map covering Sessions 0–16. Correct a join by row position,
-silent missing-value exclusion, training-set evaluation, and manually pasted
-results. Name one verification check and the relevant sessions for each correction.
+Use the PI-request example in Part 2. Write the analysis question and list
+what still needs clarification. Describe each table's row unit, key, and expected
+join relationship. Propose checks for input versions (including MD5), missing
+visits, mixed date formats, invalid or ambiguous count values, join results, and
+filter counts. Mention a data dictionary if one is available; no dictionary file
+is required for this exercise.
+
+Explain how a filter can accidentally remove every row and how you would catch
+that error. Match simulation, bootstrap, permutation, or CV to the PI's questions.
+State the main report contents and how a colleague would rerun the analysis.
 
 ## 6. Prepare a reproducible handoff
 
-Save the coefficient table, ID-linked held-out predictions and folds, RMSE comparison, analysis bundle, and sessionInfo. Verify the saved bundle can be read back. Document the separate complete-case model and imputed prediction workflow, seeds, inputs, and entry point.
+Save coefficients, ID-linked held-out predictions and folds, RMSE, an analysis bundle, and session information. Read the bundle back. Document inputs, code revision, seeds, the 80-person sample, and rerun instructions.
 
 ```{r, eval=FALSE}
-# TODO: save results, predictions with IDs and folds, scores, and environment.
-# Read the bundle back and verify IDs and results. Write the README.
+# TODO: create predictions, keeping id, fold, observed, prediction, and benchmark.
+# TODO: save results, predictions, scores, an analysis bundle, and sessionInfo().
+# TODO: read the bundle back and compare its contents.
+# Write a README with inputs, code revision, fold seed 1651, and rerun instructions.
 ```
 
-
-## Optional extensions
-
-Repeat CV with ten documented fold seeds and explain split sensitivity.
-Binary prediction, numerical methods, and structured text have a separate optional starter.
 
 ## AI-use disclosure
 

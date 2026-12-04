@@ -121,6 +121,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="dropdown-item" href="../../midterm/index.html">
  <span class="dropdown-text">Midterm · Due October 30</span></a>
   </li>
+        <li>
+    <a class="dropdown-item" href="../../final-exam/index.html">
+ <span class="dropdown-text">Final exam · ACTG 175 project</span></a>
+  </li>
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -222,7 +226,7 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li>
     <a class="dropdown-item" href="../../course/session16/index.html">
- <span class="dropdown-text">16 · Models and course review</span></a>
+ <span class="dropdown-text">16 · Regression and course summary</span></a>
   </li>
     </ul>
   </li>
@@ -250,7 +254,6 @@ ul.task-list li input[type="checkbox"] {
 
   <ul>
   <li><a href="#tasks-following-the-lecture" id="toc-tasks-following-the-lecture" class="nav-link active" data-scroll-target="#tasks-following-the-lecture">Tasks following the lecture</a></li>
-  <li><a href="#course-recap" id="toc-course-recap" class="nav-link" data-scroll-target="#course-recap">Course recap</a></li>
   <li><a href="#in-class-route-and-follow-up" id="toc-in-class-route-and-follow-up" class="nav-link" data-scroll-target="#in-class-route-and-follow-up">In-class route and follow-up</a></li>
   <li><a href="#exit-evidence" id="toc-exit-evidence" class="nav-link" data-scroll-target="#exit-evidence">Exit evidence</a></li>
   </ul>
@@ -262,7 +265,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Session 16 guided lab</h1>
-<p class="subtitle lead">Models, validation, and course review</p>
+<p class="subtitle lead">Regression, Cross-Validation, and Course Summary</p>
 </div>
 
 
@@ -279,29 +282,27 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Work in <strong>BIOS6301-mywork.Rproj</strong>. Copy the starter from the separate course clone into <code>work/session16/</code>: <a href="starter/practical-lab.qmd">Quarto</a> or <a href="starter/practical-lab.Rmd">R Markdown</a>. All inputs are synthetic.</p>
+<p>Work in <strong>BIOS6301-mywork.Rproj</strong>. Copy <a href="starter/practical-lab.qmd">practical-lab.qmd</a> or <a href="starter/practical-lab.Rmd">practical-lab.Rmd</a> into <code>work/session16/</code>. Copy the supplied <code>starter/data/</code> folder into <code>work/session16/data/</code> too. The inputs are <a href="starter/data/participants.csv">participants.csv</a> and <a href="starter/data/followup.csv">followup.csv</a>, both synthetic. Keep the data paths relative to the copied report. Knit/Render the report to execute it.</p>
 <section id="tasks-following-the-lecture" class="level2">
 <h2 class="anchored" data-anchor-id="tasks-following-the-lecture">Tasks following the lecture</h2>
+<p>Tasks 1–4 accompany <strong>Part 1: Regression and cross-validation</strong>. Tasks 5–6 accompany <strong>Part 2: Course summary</strong>.</p>
 <ol type="1">
-<li><strong>Define and fit the analysis</strong> — Specify the model sbp_12 ~ sbp_0 + age + arm. Define complete cases using those model variables, retain excluded IDs, and set Control as the reference. Fit with na.fail, extract an estimate/interval table, and check the analysis count. Inspect the supplied model-matrix check.</li>
-<li><strong>Predict and diagnose</strong> — Construct new_people with baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Create an ID-linked diagnostic table and inspect residual and influence plots.</li>
-<li><strong>Construct checked folds</strong> — Return to all 80 participants in trial, including the three missing baseline values. Use the supplied make_folds() to create five folds stratified by arm. Check unique IDs, fold counts, and disjoint training/assessment IDs. Trace one split before repeating it.</li>
-<li><strong>Predict held-out participants</strong> — Complete cv_predict(data, fold) using the scaffold. Within each fold, estimate baseline imputation from training rows only, fit the regression, and predict assessment rows. Preserve one finite prediction per participant. Compare pooled RMSE with a training-mean benchmark using identical folds.</li>
-<li><strong>Audit leakage and validation design</strong> — Compare with deliberately global imputation using the same folds. Explain the information leak regardless of the direction of the RMSE difference. State how splits change for repeated visits, a new clinic, or future observations. Repeated-fold sensitivity is an optional extension.</li>
-<li><strong>Prepare a reproducible handoff</strong> — Save the coefficient table, ID-linked held-out predictions and folds, RMSE comparison, analysis bundle, and sessionInfo. Verify the saved bundle can be read back. Document the separate complete-case model and imputed prediction workflow, seeds, inputs, and entry point.</li>
+<li><strong>Prepare and explore</strong> — State the comparison and prediction questions. Run the supplied import and ID-based join. Explain the checks, confirm 80 complete participants, and produce a group summary and a labeled plot.</li>
+<li><strong>Fit and inspect</strong> — Fit <code>sbp_12 ~ sbp_0 + age + arm</code> with Control as the reference and <code>na.fail</code>. Inspect the design matrix, extract estimates and confidence intervals, and explain the coefficient table and fit summary. Verify the fitted sample and <code>X %*% coef(fit)</code>, then interpret the treatment coefficient in mmHg.</li>
+<li><strong>Predict and diagnose</strong> — Predict for baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Inspect residual, Q–Q, and influence plots, check prediction inputs, and retain IDs in a diagnostic table.</li>
+<li><strong>Validate predictions</strong> — Use the supplied fold helper on the same 80 participants. Trace one split, complete the CV function, and check disjoint IDs, finite predictions, and one assessment per participant. Compare pooled RMSE with a training-mean benchmark on identical folds.</li>
+<li><strong>Review the workflow</strong> — Follow the same two input files through executed checks, an ID join, reshaping, group summaries, plots, an adjusted estimate, bootstrap uncertainty, CV error, and a written answer to the PI. Predict outputs before revealing them and identify the earlier session behind each calculation. Use the separate messy-data examples to discuss missing visits, dates, counts, and join failures.</li>
+<li><strong>Prepare a reproducible handoff</strong> — Save coefficients, ID-linked held-out predictions and folds, RMSE, an analysis bundle, and session information. Read the bundle back. Document inputs, code revision, seeds, the 80-person sample, and rerun instructions.</li>
 </ol>
-</section>
-<section id="course-recap" class="level2">
-<h2 class="anchored" data-anchor-id="course-recap">Course recap</h2>
-<p>Use the Sessions 0–16 course map to connect data preparation, reliable code, statistical evidence, and reproducible reporting. Complete the workflow audit and explain how earlier skills support this analysis. Broader numerical tools remain a brief overview with optional practice.</p>
 </section>
 <section id="in-class-route-and-follow-up" class="level2">
 <h2 class="anchored" data-anchor-id="in-class-route-and-follow-up">In-class route and follow-up</h2>
-<p>Trace one model and one training/assessment split together. Complete the scaffolded CV loop and checks in class. Finish the leakage explanation and reproducible handoff afterward. Binary prediction, numerical methods, and text parsing are optional and are not required for this core lab.</p>
+<p>The starter supplies data preparation and fold creation. Explain these checks, then concentrate your coding on model methods, prediction, and the CV scaffold. Complete the workflow audit and begin the handoff in class. Finish the saved bundle and README afterward if needed.</p>
+<p>Use the <a href="../../course/session16/workflow-reference.html">one-page workflow reference</a> throughout, or keep the <a href="workflow-reference.pdf">printable PDF</a> beside your code. The <a href="../../course/session16/supplement.html">optional supplement</a> contains missing-data preprocessing and leakage practice. No imputation is required in the core lab.</p>
 </section>
 <section id="exit-evidence" class="level2">
 <h2 class="anchored" data-anchor-id="exit-evidence">Exit evidence</h2>
-<p>Submit the source and rendered report with results, checks, interpretation, and an AI-use disclosure. Identify the analysis sample or resampling unit for each result.</p>
+<p>Submit the source and rendered report with checked outputs, interpretation, limitations, and an AI-use disclosure. Report the analysis sample and explain which question each computation answers.</p>
 
 
 </section>

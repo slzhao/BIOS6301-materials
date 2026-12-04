@@ -6619,7 +6619,7 @@
     "href": "course/session16/lab.html",
     "title": "Session 16 guided lab",
     "section": "",
-    "text": "Work in BIOS6301-mywork.Rproj. Copy the starter from the separate course clone into work/session16/: Quarto or R Markdown. All inputs are synthetic."
+    "text": "Work in BIOS6301-mywork.Rproj. Copy practical-lab.qmd or practical-lab.Rmd into work/session16/. Copy the supplied starter/data/ folder into work/session16/data/ too. The inputs are participants.csv and followup.csv, both synthetic. Keep the data paths relative to the copied report. Knit/Render the report to execute it."
   },
   {
     "objectID": "course/session16/lab.html#learning-goals",
@@ -6640,21 +6640,21 @@
     "href": "course/session16/lab.html#exit-evidence",
     "title": "Session 16 guided lab",
     "section": "Exit evidence",
-    "text": "Exit evidence\nSubmit the source and rendered report with results, checks, interpretation, and an AI-use disclosure. Identify the analysis sample or resampling unit for each result."
+    "text": "Exit evidence\nSubmit the source and rendered report with checked outputs, interpretation, limitations, and an AI-use disclosure. Report the analysis sample and explain which question each computation answers."
   },
   {
     "objectID": "course/session16/lab.html#tasks-following-the-lecture",
     "href": "course/session16/lab.html#tasks-following-the-lecture",
     "title": "Session 16 guided lab",
     "section": "Tasks following the lecture",
-    "text": "Tasks following the lecture\n\nDefine and fit the analysis — Specify the model sbp_12 ~ sbp_0 + age + arm. Define complete cases using those model variables, retain excluded IDs, and set Control as the reference. Fit with na.fail, extract an estimate/interval table, and check the analysis count. Inspect the supplied model-matrix check.\nPredict and diagnose — Construct new_people with baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Create an ID-linked diagnostic table and inspect residual and influence plots.\nConstruct checked folds — Return to all 80 participants in trial, including the three missing baseline values. Use the supplied make_folds() to create five folds stratified by arm. Check unique IDs, fold counts, and disjoint training/assessment IDs. Trace one split before repeating it.\nPredict held-out participants — Complete cv_predict(data, fold) using the scaffold. Within each fold, estimate baseline imputation from training rows only, fit the regression, and predict assessment rows. Preserve one finite prediction per participant. Compare pooled RMSE with a training-mean benchmark using identical folds.\nAudit leakage and validation design — Compare with deliberately global imputation using the same folds. Explain the information leak regardless of the direction of the RMSE difference. State how splits change for repeated visits, a new clinic, or future observations. Repeated-fold sensitivity is an optional extension.\nPrepare a reproducible handoff — Save the coefficient table, ID-linked held-out predictions and folds, RMSE comparison, analysis bundle, and sessionInfo. Verify the saved bundle can be read back. Document the separate complete-case model and imputed prediction workflow, seeds, inputs, and entry point."
+    "text": "Tasks following the lecture\nTasks 1–4 accompany Part 1: Regression and cross-validation. Tasks 5–6 accompany Part 2: Course summary.\n\nPrepare and explore — State the comparison and prediction questions. Run the supplied import and ID-based join. Explain the checks, confirm 80 complete participants, and produce a group summary and a labeled plot.\nFit and inspect — Fit sbp_12 ~ sbp_0 + age + arm with Control as the reference and na.fail. Inspect the design matrix, extract estimates and confidence intervals, and explain the coefficient table and fit summary. Verify the fitted sample and X %*% coef(fit), then interpret the treatment coefficient in mmHg.\nPredict and diagnose — Predict for baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Inspect residual, Q–Q, and influence plots, check prediction inputs, and retain IDs in a diagnostic table.\nValidate predictions — Use the supplied fold helper on the same 80 participants. Trace one split, complete the CV function, and check disjoint IDs, finite predictions, and one assessment per participant. Compare pooled RMSE with a training-mean benchmark on identical folds.\nReview the workflow — Follow the same two input files through executed checks, an ID join, reshaping, group summaries, plots, an adjusted estimate, bootstrap uncertainty, CV error, and a written answer to the PI. Predict outputs before revealing them and identify the earlier session behind each calculation. Use the separate messy-data examples to discuss missing visits, dates, counts, and join failures.\nPrepare a reproducible handoff — Save coefficients, ID-linked held-out predictions and folds, RMSE, an analysis bundle, and session information. Read the bundle back. Document inputs, code revision, seeds, the 80-person sample, and rerun instructions."
   },
   {
     "objectID": "course/session16/lab.html#in-class-route-and-follow-up",
     "href": "course/session16/lab.html#in-class-route-and-follow-up",
     "title": "Session 16 guided lab",
     "section": "In-class route and follow-up",
-    "text": "In-class route and follow-up\nTrace one model and one training/assessment split together. Complete the scaffolded CV loop and checks in class. Finish the leakage explanation and reproducible handoff afterward. Binary prediction, numerical methods, and text parsing are optional and are not required for this core lab."
+    "text": "In-class route and follow-up\nThe starter supplies data preparation and fold creation. Explain these checks, then concentrate your coding on model methods, prediction, and the CV scaffold. Complete the workflow audit and begin the handoff in class. Finish the saved bundle and README afterward if needed.\nUse the one-page workflow reference throughout, or keep the printable PDF beside your code. The optional supplement contains missing-data preprocessing and leakage practice. No imputation is required in the core lab."
   },
   {
     "objectID": "course/session16/lab.html#course-recap",
@@ -6666,9 +6666,9 @@
   {
     "objectID": "course/session16/index.html",
     "href": "course/session16/index.html",
-    "title": "Session 16 · Models, validation, and course review",
+    "title": "Session 16 · Regression, Cross-Validation, and Course Summary",
     "section": "",
-    "text": "Session\nFocus\n\n\n\n\n14\nKnown-truth simulation: design, performance, failures, and Monte Carlo uncertainty\n\n\n15\nBootstrap, permutation, and resampling design\n\n\n16\nModels, cross-validation, broader tools, course recap, and handoff"
+    "text": "This session has two parts:"
   },
   {
     "objectID": "course/session16/index.html#the-statistical-computing-sequence",
@@ -6680,16 +6680,16 @@
   {
     "objectID": "course/session16/index.html#outline-and-applied-practice",
     "href": "course/session16/index.html#outline-and-applied-practice",
-    "title": "Session 16 · Models, validation, and course review",
+    "title": "Session 16 · Regression, Cross-Validation, and Course Summary",
     "section": "Outline and applied practice",
-    "text": "Outline and applied practice\n\nDefine and fit the analysis — Specify the model sbp_12 ~ sbp_0 + age + arm. Define complete cases using those model variables, retain excluded IDs, and set Control as the reference. Fit with na.fail, extract an estimate/interval table, and check the analysis count. Inspect the supplied model-matrix check.\nPredict and diagnose — Construct new_people with baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Create an ID-linked diagnostic table and inspect residual and influence plots.\nConstruct checked folds — Return to all 80 participants in trial, including the three missing baseline values. Use the supplied make_folds() to create five folds stratified by arm. Check unique IDs, fold counts, and disjoint training/assessment IDs. Trace one split before repeating it.\nPredict held-out participants — Complete cv_predict(data, fold) using the scaffold. Within each fold, estimate baseline imputation from training rows only, fit the regression, and predict assessment rows. Preserve one finite prediction per participant. Compare pooled RMSE with a training-mean benchmark using identical folds.\nAudit leakage and validation design — Compare with deliberately global imputation using the same folds. Explain the information leak regardless of the direction of the RMSE difference. State how splits change for repeated visits, a new clinic, or future observations. Repeated-fold sensitivity is an optional extension.\nPrepare a reproducible handoff — Save the coefficient table, ID-linked held-out predictions and folds, RMSE comparison, analysis bundle, and sessionInfo. Verify the saved bundle can be read back. Document the separate complete-case model and imputed prediction workflow, seeds, inputs, and entry point."
+    "text": "Outline and applied practice\n\nPrepare and explore — State the comparison and prediction questions. Run the supplied import and ID-based join. Explain the checks, confirm 80 complete participants, and produce a group summary and a labeled plot.\nFit and inspect — Fit sbp_12 ~ sbp_0 + age + arm with Control as the reference and na.fail. Inspect the design matrix, extract estimates and confidence intervals, and explain the coefficient table and fit summary. Verify the fitted sample and X %*% coef(fit), then interpret the treatment coefficient in mmHg.\nPredict and diagnose — Predict for baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Inspect residual, Q–Q, and influence plots, check prediction inputs, and retain IDs in a diagnostic table.\nValidate predictions — Use the supplied fold helper on the same 80 participants. Trace one split, complete the CV function, and check disjoint IDs, finite predictions, and one assessment per participant. Compare pooled RMSE with a training-mean benchmark on identical folds.\nReview the workflow — Follow the same two input files through executed checks, an ID join, reshaping, group summaries, plots, an adjusted estimate, bootstrap uncertainty, CV error, and a written answer to the PI. Predict outputs before revealing them and identify the earlier session behind each calculation. Use the separate messy-data examples to discuss missing visits, dates, counts, and join failures.\nPrepare a reproducible handoff — Save coefficients, ID-linked held-out predictions and folds, RMSE, an analysis bundle, and session information. Read the bundle back. Document inputs, code revision, seeds, the 80-person sample, and rerun instructions."
   },
   {
     "objectID": "course/session16/index.html#materials",
     "href": "course/session16/index.html#materials",
-    "title": "Session 16 · Models, validation, and course review",
+    "title": "Session 16 · Regression, Cross-Validation, and Course Summary",
     "section": "Materials",
-    "text": "Materials\n\nLecture slides\nGuided lab\nStarter: Quarto or R Markdown\nOptional supplements: binary prediction, numerical methods, and structured text"
+    "text": "Materials\n\nLecture slides\nGuided lab\nOne-page workflow reference: HTML or printable PDF\nStarter: Quarto or R Markdown\nData: participants.csv and followup.csv\nOptional supplements"
   },
   {
     "objectID": "course/session16/index.html#course-recap",
@@ -6697,6 +6697,13 @@
     "title": "Session 16 · Models, validation, and course review",
     "section": "Course recap",
     "text": "Course recap\nUse the Sessions 0–16 course map to connect data preparation, reliable code, statistical evidence, and reproducible reporting. Complete the workflow audit and explain how earlier skills support this analysis. Broader numerical tools remain a brief overview with optional practice."
+  },
+  {
+    "objectID": "course/session16/index.html#optional-follow-up",
+    "href": "course/session16/index.html#optional-follow-up",
+    "title": "Session 16 · Regression, Cross-Validation, and Course Summary",
+    "section": "Optional follow-up",
+    "text": "Optional follow-up\nMissing-data preprocessing and leakage, repeated folds, binary prediction, numerical methods, and structured text are extensions outside the required lab. Use the workflow reference to plan your final project and document checks."
   },
   {
     "objectID": "course/session15/slides.html#the-statistical-computing-sequence",
@@ -7508,7 +7515,7 @@
     "href": "syllabus.html#class-topics",
     "title": "BIOS6301: Introduction to Statistical Computing",
     "section": "Class topics",
-    "text": "Class topics\nThe instructor may adjust pacing in response to student preparation and the academic calendar. Session 0 is completed independently before the first class. Instructional sessions are units of content rather than calendar weeks, and two related units may be completed during one class meeting.\n\n\n\n\n\n\n\n\nSession\nTopic\nCore content\n\n\n\n\n0\nSetup and orientation\nInstall and verify R, RStudio, Quarto, and Git; distinguish console from source; open a project; render the diagnostic document\n\n\n1\nReproducible statistical workflow\nRStudio workbench; .R scripts; R Markdown structure and knitr options; Quarto-specific syntax; project paths; source versus generated output; clean-session rendering\n\n\n2\nGit and GitHub\nWorking tree, staging, commits, history, remotes, pull/push, .gitignore, and safe beginner recovery\n\n\n3\nR objects\nVectors, types, coercion, recycling, indexing, missing values, and factors\n\n\n4\nData structures and base-R data handling\nLists, matrices, data frames, [, [[, $, base-R subsetting, transformation, and summaries\n\n\n5\nGetting data into R\nDelimited and other files; base and readr import; import validation; missing-value codes; dates; export formats\n\n\n6\nTidyverse foundations\nTibbles, pipes, filter(), select(), mutate(), arrange(), summarise(), and grouped operations\n\n\n7\nJoins, reshaping, and cleaning\nBasic joins and key checks; wide/long data with tidyr; text with stringr; factors with forcats; dates with lubridate; optional join details and base-R comparisons\n\n\n8\nStatistical visualization\nBase graphics and ggplot2; distributions, comparisons, uncertainty, facets, accessible design, and figure export\n\n\n—\nMidterm examination\nIndividual take-home assessment of the reproducible data workflow and statistical visualization through Session 8; AI assistance is not permitted\n\n\n9\nPositron and AI-assisted coding\nPositron projects and interface; comparison with RStudio; GitHub Copilot completion; accepting and rejecting suggestions; verification, privacy, and disclosure\n\n\n10\nPython introduction for R users\nPython/R comparison; basic syntax; NumPy; pandas; notebooks in Positron; translation of a familiar R analysis\n\n\n11\nConditions, control flow, and functions\nScalar conditions; if, else if, and else; function arguments, defaults, return values, scope, input validation, and refactoring\n\n\n12\nDebugging and reliable programming\nErrors, warnings, tracebacks, debugging tools, defensive checks, testing, and floating-point accuracy\n\n\n13\nIteration, vectorization, and functionals\nfor and while; preallocation; vectorized operations; apply; lapply() and vapply(); purrr; output contracts; timing and measurement\n\n\n14\nRandom-number generation and simulation\nDistribution functions; seeds; ADEMP; paired method comparisons; bias, coverage, and RMSE; Type I error and power; failures; Monte Carlo precision; scenario sensitivity\n\n\n15\nBootstrap and permutation\nMotivation and project examples; bootstrap uncertainty; permutation nulls; participants, pairs, and clusters; method choices and reporting\n\n\n16\nModels, validation, and course review\nRegression and diagnostics; cross-validation, training-only preprocessing, and leakage; broader tools; Sessions 0–16 recap; reproducible handoff"
+    "text": "Class topics\nThe instructor may adjust pacing in response to student preparation and the academic calendar. Session 0 is completed independently before the first class. Instructional sessions are units of content rather than calendar weeks, and two related units may be completed during one class meeting.\n\n\n\n\n\n\n\n\nSession\nTopic\nCore content\n\n\n\n\n0\nSetup and orientation\nInstall and verify R, RStudio, Quarto, and Git; distinguish console from source; open a project; render the diagnostic document\n\n\n1\nReproducible statistical workflow\nRStudio workbench; .R scripts; R Markdown structure and knitr options; Quarto-specific syntax; project paths; source versus generated output; clean-session rendering\n\n\n2\nGit and GitHub\nWorking tree, staging, commits, history, remotes, pull/push, .gitignore, and safe beginner recovery\n\n\n3\nR objects\nVectors, types, coercion, recycling, indexing, missing values, and factors\n\n\n4\nData structures and base-R data handling\nLists, matrices, data frames, [, [[, $, base-R subsetting, transformation, and summaries\n\n\n5\nGetting data into R\nDelimited and other files; base and readr import; import validation; missing-value codes; dates; export formats\n\n\n6\nTidyverse foundations\nTibbles, pipes, filter(), select(), mutate(), arrange(), summarise(), and grouped operations\n\n\n7\nJoins, reshaping, and cleaning\nBasic joins and key checks; wide/long data with tidyr; text with stringr; factors with forcats; dates with lubridate; optional join details and base-R comparisons\n\n\n8\nStatistical visualization\nBase graphics and ggplot2; distributions, comparisons, uncertainty, facets, accessible design, and figure export\n\n\n—\nMidterm examination\nIndividual take-home assessment of the reproducible data workflow and statistical visualization through Session 8; AI assistance is not permitted\n\n\n9\nPositron and AI-assisted coding\nPositron projects and interface; comparison with RStudio; GitHub Copilot completion; accepting and rejecting suggestions; verification, privacy, and disclosure\n\n\n10\nPython introduction for R users\nPython/R comparison; basic syntax; NumPy; pandas; notebooks in Positron; translation of a familiar R analysis\n\n\n11\nConditions, control flow, and functions\nScalar conditions; if, else if, and else; function arguments, defaults, return values, scope, input validation, and refactoring\n\n\n12\nDebugging and reliable programming\nErrors, warnings, tracebacks, debugging tools, defensive checks, testing, and floating-point accuracy\n\n\n13\nIteration, vectorization, and functionals\nfor and while; preallocation; vectorized operations; apply; lapply() and vapply(); purrr; output contracts; timing and measurement\n\n\n14\nRandom-number generation and simulation\nDistribution functions; seeds; ADEMP; paired method comparisons; bias, coverage, and RMSE; Type I error and power; failures; Monte Carlo precision; scenario sensitivity\n\n\n15\nBootstrap and permutation\nMotivation and project examples; bootstrap uncertainty; permutation nulls; participants, pairs, and clusters; method choices and reporting\n\n\n16\nRegression, Cross-Validation, and Course Summary\nPart 1: linear regression, model objects, interpretation, diagnostics, prediction, and cross-validation. Part 2: course summary from the research question through data preparation, analysis, and reproducible reporting. Optional extensions remain available"
   },
   {
     "objectID": "syllabus.html#base-r-and-tidyverse-policy",
@@ -8311,9 +8318,9 @@
   {
     "objectID": "course/session16/slides.html#learning-goals",
     "href": "course/session16/slides.html#learning-goals",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Learning goals",
-    "text": "Learning goals\n\nDefine the analysis sample and inspect a fitted model.\nExtract estimates and predict on new data.\nDistinguish diagnostics from held-out predictive evaluation.\nFit preprocessing within each training fold and check predictions.\nConnect the tools from Sessions 0–15 in a complete project.\nDeliver results with traceable inputs, code, and environment."
+    "text": "Learning goals\n\nFit and inspect a regression model, interpret results, and make predictions.\nEvaluate held-out predictions with cross-validation and a simple benchmark.\nReview the course skills through a practical research workflow.\nPrepare a reproducible analysis and report.\n\nThe core example uses the same 80 complete participants throughout."
   },
   {
     "objectID": "course/session16/slides.html#session-outline",
@@ -8332,7 +8339,7 @@
   {
     "objectID": "course/session16/slides.html#define-the-target-before-fitting",
     "href": "course/session16/slides.html#define-the-target-before-fitting",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Define the target before fitting",
     "text": "Define the target before fitting\n\n\n\n\n\n\n\n\nTask\nTarget\nComputing evidence\n\n\n\n\nAdjusted mean comparison\nModel coefficient for treatment at specified covariates\nFormula, sample, contrast, interval\n\n\nPredict 12-week SBP\nOutcome for a new participant\nPredictor availability and held-out error\n\n\n\nThese tasks can use similar functions while answering different questions."
   },
@@ -8353,56 +8360,56 @@
   {
     "objectID": "course/session16/slides.html#read-a-model-formula",
     "href": "course/session16/slides.html#read-a-model-formula",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Read a model formula",
     "text": "Read a model formula\n\nf &lt;- sbp_12 ~ sbp_0 + age + arm\nf\n\nsbp_12 ~ sbp_0 + age + arm\n\n\nThe response is left of ~; the terms on the right specify predictors. An intercept is included by default. In formulas, + adds model terms rather than adding the columns numerically.\nUse data = analysis so the intended source of variables is clear."
   },
   {
     "objectID": "course/session16/slides.html#formula-operators",
     "href": "course/session16/slides.html#formula-operators",
-    "title": "Practical Statistical Computing",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Formula operators",
-    "text": "Formula operators\n\n\n\nFormula fragment\nModel terms\n\n\n\n\nx + z\nMain effects of x and z\n\n\nx * z\nx + z + x:z\n\n\nx:z\nInteraction term\n\n\nx + I(x^2)\nLinear and literal squared x terms\n\n\nx - 1\nRemove the intercept\n\n\n\nThe formula ^ has special term-expansion meaning. Use I() when ordinary arithmetic is intended. Include interactions because the scientific question requires them, not simply because the syntax is available."
+    "text": "Formula operators\n\n\n\nFormula fragment\nModel terms\n\n\n\n\nx + z\nMain effects of x and z\n\n\nx * z\nx + z + x:z\n\n\nx:z\nInteraction term\n\n\nx + I(x^2)\nLinear and literal squared x terms\n\n\nx - 1\nRemove the intercept\n\n\n\nIn a formula, (x + z)^2 expands to main effects and their interaction. Use I() when ordinary arithmetic is intended. Include interactions because the scientific question requires them, not simply because the syntax is available."
   },
   {
     "objectID": "course/session16/slides.html#factors-determine-the-comparison",
     "href": "course/session16/slides.html#factors-determine-the-comparison",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Factors determine the comparison",
     "text": "Factors determine the comparison\n\nanalysis$arm &lt;- factor(analysis$arm, levels = c(\"Control\", \"Treatment\"))\nlevels(analysis$arm)\n\n[1] \"Control\"   \"Treatment\"\n\ncontrasts(analysis$arm)\n\n          Treatment\nControl           0\nTreatment         1\n\n\nWith the treatment contrasts used here, Control is the reference. armTreatment represents the Treatment-versus-Control coefficient conditional on the other terms in this additive model.\nChanging the reference changes coefficient interpretation, not the fitted values."
   },
   {
     "objectID": "course/session16/slides.html#inspect-the-design-matrix",
     "href": "course/session16/slides.html#inspect-the-design-matrix",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Inspect the design matrix",
-    "text": "Inspect the design matrix\n\nX &lt;- model.matrix(f, data = analysis)\nhead(X, 4)\n\n  (Intercept)    sbp_0 age armTreatment\n1           1 180.0144  56            0\n2           1 160.3498  69            0\n3           1 144.7369  62            0\n4           1 161.3452  51            0\n\nc(rows = nrow(X), columns = ncol(X), rank = qr(X)$rank)\n\n   rows columns    rank \n     77       4       4 \n\n\nFactors become numeric contrast columns. Collinear columns can make coefficients unidentifiable even when the formula looks reasonable."
+    "text": "Inspect the design matrix\n\nX &lt;- model.matrix(f, data = analysis)\nhead(X, 4)\n\n  (Intercept)    sbp_0 age armTreatment\n1           1 180.0144  56            0\n2           1 160.3498  69            0\n3           1 144.7369  62            0\n4           1 161.3452  51            0\n\nc(rows = nrow(X), columns = ncol(X), rank = qr(X)$rank)\n\n   rows columns    rank \n     80       4       4 \n\n\nFactors become numeric contrast columns. Collinear columns can make coefficients unidentifiable even when the formula looks reasonable."
   },
   {
     "objectID": "course/session16/slides.html#fit-and-inspect-the-object",
     "href": "course/session16/slides.html#fit-and-inspect-the-object",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Fit and inspect the object",
-    "text": "Fit and inspect the object\n\nfit &lt;- lm(f, data = analysis, na.action = na.fail)\nclass(fit)\n\n[1] \"lm\"\n\nc(n = nobs(fit), residual_df = df.residual(fit))\n\n          n residual_df \n         77          73 \n\ncoef(fit)\n\n (Intercept)        sbp_0          age armTreatment \n   2.9627981    0.8644030    0.2188276   -6.7356081 \n\n\nfit is a structured R object, not the printed coefficient table. na.fail prevents the model from silently dropping additional rows after we have defined the analysis sample."
+    "text": "Fit and inspect the object\n\nfit &lt;- lm(f, data = analysis, na.action = na.fail)\nclass(fit)\n\n[1] \"lm\"\n\nc(n = nobs(fit), residual_df = df.residual(fit))\n\n          n residual_df \n         80          76 \n\ncoef(fit)\n\n (Intercept)        sbp_0          age armTreatment \n   2.5615539    0.8656741    0.2221896   -6.7659936 \n\n\nfit is a structured R object, not the printed coefficient table. na.fail prevents the model from silently dropping additional rows after we have defined the analysis sample."
   },
   {
     "objectID": "course/session16/slides.html#extract-results-with-model-methods",
     "href": "course/session16/slides.html#extract-results-with-model-methods",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Extract results with model methods",
-    "text": "Extract results with model methods\n\ncoef(summary(fit))\n\n               Estimate  Std. Error    t value     Pr(&gt;|t|)\n(Intercept)   2.9627981 10.56683207  0.2803866 7.799740e-01\nsbp_0         0.8644030  0.05947542 14.5337845 3.044751e-23\nage           0.2188276  0.08220370  2.6620164 9.548023e-03\narmTreatment -6.7356081  1.48954442 -4.5219250 2.320424e-05\n\n\n\n\n\nFunction\nResult\n\n\n\n\ncoef(fit)\nCoefficient estimates\n\n\nconfint(fit)\nModel-based coefficient intervals\n\n\nfitted(fit) / residuals(fit)\nFitted values / residuals\n\n\nmodel.frame(fit)\nVariables and rows used for fitting\n\n\n\nPrefer documented methods to copying numbers out of Console output."
+    "text": "Extract results with model methods\n\ncoef(summary(fit))\n\n               Estimate  Std. Error    t value     Pr(&gt;|t|)\n(Intercept)   2.5615539 10.14007145  0.2526169 8.012462e-01\nsbp_0         0.8656741  0.05706004 15.1712840 1.058508e-24\nage           0.2221896  0.07932495  2.8010049 6.457500e-03\narmTreatment -6.7659936  1.43503688 -4.7148569 1.074189e-05\n\n\n\n\n\nFunction\nResult\n\n\n\n\ncoef(fit)\nCoefficient estimates\n\n\nconfint(fit)\nModel-based coefficient intervals\n\n\nfitted(fit) / residuals(fit)\nFitted values / residuals\n\n\nmodel.frame(fit)\nVariables and rows used for fitting\n\n\n\nPrefer documented methods to copying numbers out of Console output."
   },
   {
     "objectID": "course/session16/slides.html#build-a-result-table",
     "href": "course/session16/slides.html#build-a-result-table",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Build a result table",
-    "text": "Build a result table\n\nci &lt;- confint(fit)\nresults &lt;- data.frame(term = names(coef(fit)),\n  estimate = unname(coef(fit)), lower = ci[, 1], upper = ci[, 2],\n  row.names = NULL)\nresults\n\n          term   estimate        lower      upper\n1  (Intercept)  2.9627981 -18.09686787 24.0224640\n2        sbp_0  0.8644030   0.74586861  0.9829373\n3          age  0.2188276   0.05499586  0.3826593\n4 armTreatment -6.7356081  -9.70426580 -3.7669503\n\n\nState the outcome’s units, reference category, sample size, and adjustment terms. An adjusted coefficient is not automatically a causal effect."
+    "text": "Build a result table\n\nci &lt;- confint(fit)\nresults &lt;- data.frame(term = names(coef(fit)),\n  estimate = unname(coef(fit)), lower = ci[, 1], upper = ci[, 2],\n  row.names = NULL)\nresults\n\n          term   estimate        lower      upper\n1  (Intercept)  2.5615539 -17.63414867 22.7572564\n2        sbp_0  0.8656741   0.75202918  0.9793190\n3          age  0.2221896   0.06420025  0.3801789\n4 armTreatment -6.7659936  -9.62411722 -3.9078699\n\n\nState the outcome’s units, reference category, sample size, and adjustment terms. An adjusted coefficient is not automatically a causal effect."
   },
   {
     "objectID": "course/session16/slides.html#verify-rows-and-fitted-values",
     "href": "course/session16/slides.html#verify-rows-and-fitted-values",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Verify rows and fitted values",
     "text": "Verify rows and fitted values\n\nstopifnot(nobs(fit) == nrow(analysis),\n  nrow(model.frame(fit)) == nrow(analysis),\n  isTRUE(all.equal(as.numeric(X %*% coef(fit)), as.numeric(fitted(fit)))))\n\nThis independently checks the link between the matrix, coefficients, and fitted values. It does not establish that the model assumptions are appropriate."
   },
@@ -8423,49 +8430,49 @@
   {
     "objectID": "course/session16/slides.html#construct-prediction-data-deliberately",
     "href": "course/session16/slides.html#construct-prediction-data-deliberately",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Construct prediction data deliberately",
-    "text": "Construct prediction data deliberately\n\nnew_people &lt;- data.frame(sbp_0 = c(140, 155), age = c(55, 65),\n  arm = factor(c(\"Control\", \"Treatment\"), levels = levels(analysis$arm)))\npredict(fit, newdata = new_people)\n\n       1        2 \n136.0147 144.4334 \n\n\nMatch predictor names, units, and factor levels. Do not substitute fitted(fit) for predictions on new rows; fitted values describe the training observations."
+    "text": "Construct prediction data deliberately\n\nnew_people &lt;- data.frame(sbp_0 = c(140, 155), age = c(55, 65),\n  arm = factor(c(\"Control\", \"Treatment\"), levels = levels(analysis$arm)))\npredict(fit, newdata = new_people)\n\n       1        2 \n135.9764 144.4174 \n\n\nMatch predictor names, units, and factor levels. Do not substitute fitted(fit) for predictions on new rows; fitted values describe the training observations."
   },
   {
     "objectID": "course/session16/slides.html#mean-response-and-prediction-intervals",
     "href": "course/session16/slides.html#mean-response-and-prediction-intervals",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Mean-response and prediction intervals",
-    "text": "Mean-response and prediction intervals\n\nmean_ci &lt;- predict(fit, new_people, interval = \"confidence\")\nperson_pi &lt;- predict(fit, new_people, interval = \"prediction\")\nround(cbind(mean_ci, prediction_lower = person_pi[, \"lwr\"],\n                     prediction_upper = person_pi[, \"upr\"]), 2)\n\n     fit    lwr    upr prediction_lower prediction_upper\n1 136.01 133.60 138.43           122.97           149.06\n2 144.43 142.07 146.80           131.39           157.47\n\n\nThe confidence interval concerns the conditional mean response. The prediction interval concerns an individual future response and also includes residual variation. Both depend on the model’s assumptions."
+    "text": "Mean-response and prediction intervals\n\nmean_ci &lt;- predict(fit, new_people, interval = \"confidence\")\nperson_pi &lt;- predict(fit, new_people, interval = \"prediction\")\nround(cbind(mean_ci, prediction_lower = person_pi[, \"lwr\"],\n                     prediction_upper = person_pi[, \"upr\"]), 2)\n\n     fit    lwr    upr prediction_lower prediction_upper\n1 135.98 133.65 138.30           123.20           148.75\n2 144.42 142.11 146.73           131.64           157.19\n\n\nThe confidence interval concerns the conditional mean response. The prediction interval concerns an individual future response and also includes residual variation. Both depend on the model’s assumptions."
   },
   {
     "objectID": "course/session16/slides.html#unsupported-predictions",
     "href": "course/session16/slides.html#unsupported-predictions",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Unsupported predictions",
     "text": "Unsupported predictions\n\nA new factor level may prevent prediction.\nExtrapolation can return a number even far outside the training data.\nA response-derived predictor may be unavailable at deployment.\nA narrow model-based interval does not measure every source of uncertainty.\n\n\nrange(analysis$sbp_0)\n\n[1] 103.4681 180.0144\n\nrange(new_people$sbp_0)\n\n[1] 140 155\n\n\nInspect prediction inputs before interpreting outputs."
   },
   {
     "objectID": "course/session16/slides.html#residuals-versus-fitted-values",
     "href": "course/session16/slides.html#residuals-versus-fitted-values",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Residuals versus fitted values",
     "text": "Residuals versus fitted values\n\nLook for curvature, changing spread, and unusual observations. A pattern suggests follow-up questions; absence of a visible pattern is not proof of adequacy."
   },
   {
     "objectID": "course/session16/slides.html#quantile-and-influence-diagnostics",
     "href": "course/session16/slides.html#quantile-and-influence-diagnostics",
-    "title": "Practical Statistical Computing",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Quantile and influence diagnostics",
-    "text": "Quantile and influence diagnostics\n\nInvestigate flagged records and model sensitivity. Do not delete a participant only because a diagnostic is large."
+    "text": "Quantile and influence diagnostics\n\nThe Q–Q plot compares residual quantiles with normal quantiles. Cook’s distance summarizes how much the fit may change when a row is omitted.\nInvestigate flagged records and model sensitivity. Do not delete a participant only because a diagnostic is large."
   },
   {
     "objectID": "course/session16/slides.html#preserve-identifiers-in-diagnostics",
     "href": "course/session16/slides.html#preserve-identifiers-in-diagnostics",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Preserve identifiers in diagnostics",
-    "text": "Preserve identifiers in diagnostics\n\ndiagnostics &lt;- data.frame(id = analysis$id, fitted = fitted(fit),\n  residual = residuals(fit), cook = cooks.distance(fit))\nhead(diagnostics[order(diagnostics$cook, decreasing = TRUE), ], 3)\n\n     id   fitted  residual       cook\n48 P048 123.6897  20.33375 0.23009097\n63 P063 118.6843  13.30352 0.09322739\n80 P080 133.1987 -17.48357 0.07514031\n\n\nRow numbers can change after filtering or sorting. An ID makes a diagnostic traceable to its original record."
+    "text": "Preserve identifiers in diagnostics\n\ndiagnostics &lt;- data.frame(id = analysis$id, fitted = fitted(fit),\n  residual = residuals(fit), cook = cooks.distance(fit))\nhead(diagnostics[order(diagnostics$cook, decreasing = TRUE), ], 3)\n\n     id   fitted  residual       cook\n48 P048 123.5884  20.43506 0.22417833\n63 P063 118.5908  13.39698 0.09092150\n80 P080 133.1327 -17.41753 0.07320362\n\n\nRow numbers can change after filtering or sorting. An ID makes a diagnostic traceable to its original record."
   },
   {
     "objectID": "course/session16/slides.html#diagnostics-and-validation-differ",
     "href": "course/session16/slides.html#diagnostics-and-validation-differ",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Diagnostics and validation differ",
     "text": "Diagnostics and validation differ\n\n\n\n\n\n\n\nEvidence\nQuestion\n\n\n\n\nResidual plots and influence\nWhere might the fitted model be inadequate or sensitive?\n\n\nCross-validation in the next block\nHow well does the fitting procedure predict held-out observations?\n\n\nExternal evaluation\nDoes performance transfer to the target setting?\n\n\n\nGood training fit is not a substitute for held-out evaluation."
   },
@@ -8717,9 +8724,9 @@
   {
     "objectID": "course/session16/slides.html#one-prediction-per-participant",
     "href": "course/session16/slides.html#one-prediction-per-participant",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "One prediction per participant",
-    "text": "One prediction per participant\nPreallocate missing predictions and an assessment counter. Each fold fits its own model.\npred &lt;- rep(NA_real_, nrow(data))\nseen &lt;- integer(nrow(data))\nfor (k in sort(unique(fold))) {\n  test &lt;- fold == k\n  # Learn preprocessing and fit using data[!test, ].\n  # Predict data[test, ] and write into pred[test].\n  seen[test] &lt;- seen[test] + 1L\n}\nCheck that every counter is one and every prediction is finite."
+    "text": "One prediction per participant\nPreallocate missing predictions and an assessment counter. Each fold fits its own model.\npred &lt;- rep(NA_real_, nrow(data))\nseen &lt;- integer(nrow(data))\nfor (k in sort(unique(fold))) {\n  test &lt;- fold == k\n  # Fit using data[!test, ].\n  # Predict data[test, ] and write into pred[test].\n  seen[test] &lt;- seen[test] + 1L\n}\nCheck that every counter is one and every prediction is finite."
   },
   {
     "objectID": "course/session16/slides.html#a-reusable-prediction-function",
@@ -8808,7 +8815,7 @@
   {
     "objectID": "course/session16/slides.html#five-fold-cross-validation-in-words",
     "href": "course/session16/slides.html#five-fold-cross-validation-in-words",
-    "title": "Models, Validation, and Course Review",
+    "title": "Regression, Cross-Validation, and Course Summary",
     "section": "Five-fold cross-validation in words",
     "text": "Five-fold cross-validation in words\n\nDivide the participants into five non-overlapping groups called folds.\nFit on four folds and predict the remaining fold.\nRepeat until every fold has served as the assessment group once.\nCompare each held-out prediction with its observed outcome.\n\nEach participant receives one prediction from a model trained without that participant. Pool these prediction errors to estimate performance on new people.\nThe five fits share training data. Fold scores are not five independent studies."
   },
@@ -8867,6 +8874,377 @@
     "title": "Models, Validation, and Course Review",
     "section": "Capstone review: what would you check?",
     "text": "Capstone review: what would you check?\nA report joins visits by row position, drops missing values silently, trains and evaluates a model on the same people, and pastes results into slides by hand.\nIdentify a correction using each part of the course:\n\nData structure and joins.\nAnalysis sample and validation.\nReusable code and checks.\nReproducible reporting and version control.\n\nExplain what evidence would convince a colleague that each correction worked."
+  },
+  {
+    "objectID": "course/session16/slides.html#two-parts-of-this-session",
+    "href": "course/session16/slides.html#two-parts-of-this-session",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Two parts of this session",
+    "text": "Two parts of this session\n\n\n\n\n\n\n\nPart\nContent\n\n\n\n\n1. Regression and cross-validation\nStudy data, linear regression, interpretation, diagnostics, prediction, and held-out evaluation\n\n\n2. Course summary\nClarifying a PI’s question, checking and preparing data, choosing evidence, and reporting a reproducible analysis\n\n\n\nPart 1 develops regression and cross-validation. Part 2 reviews the full course and provides a workflow for future projects."
+  },
+  {
+    "objectID": "course/session16/slides.html#project-and-input-files",
+    "href": "course/session16/slides.html#project-and-input-files",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Project and input files",
+    "text": "Project and input files\nWork in your personal project. Copy the lab starter and its data/ folder into work/session16/.\n\n\n\n\n\n\n\n\nInput\nOne row represents\nColumns\n\n\n\n\nparticipants.csv\nOne participant at baseline\nID, arm, age, baseline SBP\n\n\nfollowup.csv\nOne participant at week 12\nID, week-12 SBP\n\n\n\nThese are synthetic teaching data. SBP is in mmHg and age is in years. The two files have different row orders. Match records using IDs."
+  },
+  {
+    "objectID": "course/session16/slides.html#prepared-study-data",
+    "href": "course/session16/slides.html#prepared-study-data",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Prepared study data",
+    "text": "Prepared study data\nThe starter supplies the import and join code. The two files contain the same participants in different row orders, so the join uses id.\ntrial &lt;- merge(participants, followup, by = \"id\", sort = FALSE)\ntrial &lt;- trial[match(participants$id, trial$id), ]\nstopifnot(nrow(trial) == 80L, !anyDuplicated(trial$id),\n          identical(trial$id, participants$id))\nOne row is one participant. The complete sample has 40 Control and 40 Treatment participants."
+  },
+  {
+    "objectID": "course/session16/slides.html#an-explicit-analysis-sample",
+    "href": "course/session16/slides.html#an-explicit-analysis-sample",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "An explicit analysis sample",
+    "text": "An explicit analysis sample\n\nvars &lt;- c(\"id\", \"arm\", \"sbp_0\", \"age\", \"sbp_12\")\nstopifnot(all(trial$arm %in% c(\"Control\", \"Treatment\")))\nkeep &lt;- complete.cases(trial[, vars])\nanalysis &lt;- trial[keep, vars]\nanalysis$arm &lt;- factor(analysis$arm, levels = c(\"Control\", \"Treatment\"))\nstopifnot(nrow(analysis) == 80L, !anyNA(analysis))\nc(available = nrow(trial), analysed = nrow(analysis), excluded = sum(!keep))\n\navailable  analysed  excluded \n       80        80         0 \n\n\nAll required values are complete in this core example. If rows were missing, report exclusions and justify a missing-data strategy before proceeding."
+  },
+  {
+    "objectID": "course/session16/slides.html#baseline-and-follow-up-sbp",
+    "href": "course/session16/slides.html#baseline-and-follow-up-sbp",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Baseline and follow-up SBP",
+    "text": "Baseline and follow-up SBP\n\nDescribe the association, group overlap, and unusual observations. A plot helps us inspect the data before interpreting a fitted coefficient."
+  },
+  {
+    "objectID": "course/session16/slides.html#linear-regression-and-prediction",
+    "href": "course/session16/slides.html#linear-regression-and-prediction",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Linear regression and prediction",
+    "text": "Linear regression and prediction"
+  },
+  {
+    "objectID": "course/session16/slides.html#the-linear-regression-model",
+    "href": "course/session16/slides.html#the-linear-regression-model",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "The linear regression model",
+    "text": "The linear regression model\nFor participant ii, our additive model is\nYi=β0+β1SBP0i+β2agei+β3Ti+εi.\nY_i = \\beta_0 + \\beta_1\\,\\mathrm{SBP}_{0i}\n      + \\beta_2\\,\\mathrm{age}_i + \\beta_3 T_i + \\varepsilon_i.\n\n\nYiY_i is 12-week SBP in mmHg.\nTi=1T_i=1 for Treatment and Ti=0T_i=0 for Control.\nThe coefficients describe the conditional mean of YiY_i.\nThe error εi\\varepsilon_i is the individual’s deviation from that mean.\n\nlm() estimates coefficients by minimizing the sum of squared residuals."
+  },
+  {
+    "objectID": "course/session16/slides.html#interpret-the-fitted-coefficients",
+    "href": "course/session16/slides.html#interpret-the-fitted-coefficients",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Interpret the fitted coefficients",
+    "text": "Interpret the fitted coefficients\n\nround(coef(fit), 3)\n\n (Intercept)        sbp_0          age armTreatment \n       2.562        0.866        0.222       -6.766 \n\n\n\n\n\n\n\n\n\nTerm\nInterpretation in this additive model\n\n\n\n\nsbp_0\nMean difference in week-12 SBP per 1 mmHg higher baseline SBP, holding age and arm fixed\n\n\nage\nMean difference per additional year, holding baseline SBP and arm fixed\n\n\narmTreatment\nTreatment minus Control mean difference, holding baseline SBP and age fixed\n\n\n(Intercept)\nPredicted Control mean at baseline SBP = 0 and age = 0\n\n\n\nThe intercept’s reference values lie outside these data. Its literal value has limited practical meaning."
+  },
+  {
+    "objectID": "course/session16/slides.html#changing-the-reference-category",
+    "href": "course/session16/slides.html#changing-the-reference-category",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Changing the reference category",
+    "text": "Changing the reference category\n\nalt_data &lt;- analysis\nalt_data$arm &lt;- relevel(alt_data$arm, ref = \"Treatment\")\nalt_fit &lt;- lm(f, data = alt_data, na.action = na.fail)\nc(Treatment_vs_Control = unname(coef(fit)[\"armTreatment\"]),\n  Control_vs_Treatment = unname(coef(alt_fit)[\"armControl\"]))\n\nTreatment_vs_Control Control_vs_Treatment \n           -6.765994             6.765994 \n\nstopifnot(isTRUE(all.equal(fitted(fit), fitted(alt_fit))))\n\nReversing the reference reverses the comparison and changes the intercept. The fitted values remain the same. We keep fit with Control as the reference."
+  },
+  {
+    "objectID": "course/session16/slides.html#reading-the-coefficient-table",
+    "href": "course/session16/slides.html#reading-the-coefficient-table",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Reading the coefficient table",
+    "text": "Reading the coefficient table\n\nprintCoefmat(coef(summary(fit)), digits = 3)\n\n             Estimate Std. Error t value Pr(&gt;|t|)    \n(Intercept)    2.5616    10.1401    0.25   0.8012    \nsbp_0          0.8657     0.0571   15.17  &lt; 2e-16 ***\nage            0.2222     0.0793    2.80   0.0065 ** \narmTreatment  -6.7660     1.4350   -4.71  1.1e-05 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\n\n\n\n\n\n\n\nColumn\nMeaning\n\n\n\n\nEstimate\nEstimated coefficient on the outcome scale\n\n\nStd. Error\nEstimated standard error of that coefficient\n\n\nt value\nEstimate divided by its standard error\n\n\np-value\nTwo-sided test of a zero coefficient, conditional on the other terms\n\n\n\nInterpret estimates and intervals together. A small p-value does not measure prediction accuracy."
+  },
+  {
+    "objectID": "course/session16/slides.html#residual-variation-and-r-squared",
+    "href": "course/session16/slides.html#residual-variation-and-r-squared",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Residual variation and R-squared",
+    "text": "Residual variation and R-squared\n\nfit_summary &lt;- summary(fit)\nc(residual_SD = fit_summary$sigma,\n  R_squared = fit_summary$r.squared,\n  adjusted_R_squared = fit_summary$adj.r.squared)\n\n       residual_SD          R_squared adjusted_R_squared \n         6.3081408          0.7780367          0.7692750 \n\n\n\nResidual SD: estimated residual spread in mmHg, accounting for fitted degrees of freedom.\nR-squared: fraction of in-sample outcome variation explained relative to an intercept-only fit.\nAdjusted R-squared: modifies that measure to account for the number of fitted terms.\n\nThese describe the training fit. Cross-validation evaluates predictions on held-out participants."
+  },
+  {
+    "objectID": "course/session16/slides.html#practice-an-unexpected-analysis-count",
+    "href": "course/session16/slides.html#practice-an-unexpected-analysis-count",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Practice: an unexpected analysis count",
+    "text": "Practice: an unexpected analysis count\nIn a separate example, a report says “80 participants,” but nobs(fit) is 77. The analyst used the default missing-value handling in lm().\n\nInspect the model variables, complete.cases(), and excluded IDs.\nCompare nobs(fit) with the intended analysis sample.\nReport the denominator actually used and explain the missing-data policy.\n\nDifferent formulas can include different rows. Check the sample before comparing fits. Our core dataset remains complete with 80 participants."
+  },
+  {
+    "objectID": "course/session16/slides.html#model-assumptions-and-diagnostic-questions",
+    "href": "course/session16/slides.html#model-assumptions-and-diagnostic-questions",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Model assumptions and diagnostic questions",
+    "text": "Model assumptions and diagnostic questions\n\n\n\n\n\n\n\nAssumption or requirement\nWhat to inspect\n\n\n\n\nSuitable conditional mean form\nResidual patterns, plausible transformations or interactions\n\n\nIndependent errors\nStudy design, repeated visits, or clustering\n\n\nConstant error variance for usual standard errors\nResidual spread across fitted values\n\n\nApproximately normal errors for exact small-sample t intervals\nResidual Q–Q plot, tails, and unusual observations\n\n\n\nNormality concerns errors, not a requirement that predictors be normal. Diagnostic plots inform follow-up. They cannot verify every assumption."
+  },
+  {
+    "objectID": "course/session16/slides.html#cross-validation",
+    "href": "course/session16/slides.html#cross-validation",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Cross-validation",
+    "text": "Cross-validation"
+  },
+  {
+    "objectID": "course/session16/slides.html#prediction-on-new-participants",
+    "href": "course/session16/slides.html#prediction-on-new-participants",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Prediction on new participants",
+    "text": "Prediction on new participants\nThe coefficient table describes the fitted model. Its fitted values use the same observations that estimated the coefficients.\nFor prediction, ask how well the procedure works for a new participant. Reserve that participant’s outcome until after making the prediction.\nOur core validation uses the same complete data and a prespecified formula. Imputation and model selection are optional extensions."
+  },
+  {
+    "objectID": "course/session16/slides.html#supplied-fold-helper",
+    "href": "course/session16/slides.html#supplied-fold-helper",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Supplied fold helper",
+    "text": "Supplied fold helper\n\nmake_folds &lt;- function(arm, k = 5L) {\n  stopifnot(!anyNA(arm), length(k) == 1L, k &gt;= 2L,\n            k == as.integer(k), all(table(arm) &gt;= k))\n  fold &lt;- integer(length(arm))\n  for (i in split(seq_along(arm), arm))\n    fold[i] &lt;- sample(rep(seq_len(k), length.out = length(i)))\n  fold\n}\n\nThe helper distributes participants within each arm across five folds. Trace its use rather than rebuilding it during class."
+  },
+  {
+    "objectID": "course/session16/slides.html#checked-folds",
+    "href": "course/session16/slides.html#checked-folds",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Checked folds",
+    "text": "Checked folds\n\ncv_data &lt;- analysis\nset.seed(1651)\nfold &lt;- make_folds(cv_data$arm)\nstopifnot(!anyDuplicated(cv_data$id), length(fold) == nrow(cv_data),\n          setequal(unique(fold), 1:5), !anyNA(cv_data))\ntable(fold, cv_data$arm)\n\n    \nfold Control Treatment\n   1       8         8\n   2       8         8\n   3       8         8\n   4       8         8\n   5       8         8\n\n\nEach participant belongs to one assessment fold. Keep the ID and fold label with every prediction."
+  },
+  {
+    "objectID": "course/session16/slides.html#one-training-and-assessment-split",
+    "href": "course/session16/slides.html#one-training-and-assessment-split",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "One training and assessment split",
+    "text": "One training and assessment split\n\ntrain &lt;- cv_data[fold != 1, ]\nassess &lt;- cv_data[fold == 1, ]\nstopifnot(!any(train$id %in% assess$id))\nfold_fit &lt;- lm(sbp_12 ~ sbp_0 + age + arm,\n               data = train, na.action = na.fail)\none_split &lt;- data.frame(id = assess$id, observed = assess$sbp_12,\n  prediction = as.numeric(predict(fold_fit, newdata = assess)))\nhead(one_split, 3)\n\n    id observed prediction\n1 P003 158.8301   141.0592\n2 P004 158.3983   152.7449\n3 P005 145.9825   145.5325\n\n\nOnly the training rows estimate coefficients. predict() uses the assessment predictors, and the observed assessment outcomes are used afterward for scoring."
+  },
+  {
+    "objectID": "course/session16/slides.html#the-model-inside-each-fold",
+    "href": "course/session16/slides.html#the-model-inside-each-fold",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "The model inside each fold",
+    "text": "The model inside each fold\n\ntrain &lt;- data[!test, ]; assess &lt;- data[test, ]\nfold_fit &lt;- lm(sbp_12 ~ sbp_0 + age + arm,\n               data = train, na.action = na.fail)\npred[test] &lt;- predict(fold_fit, newdata = assess)\n\nPlace these lines inside the supplied function. The index test writes predictions back into the original participant positions.\nFunctions and preallocation connect this step to Sessions 11–13."
+  },
+  {
+    "objectID": "course/session16/slides.html#prediction-error-against-a-benchmark",
+    "href": "course/session16/slides.html#prediction-error-against-a-benchmark",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Prediction error against a benchmark",
+    "text": "Prediction error against a benchmark\n\nheld_out &lt;- cv_predict(cv_data, fold)\nbenchmark &lt;- rep(NA_real_, nrow(cv_data))\nfor (k in sort(unique(fold)))\n  benchmark[fold == k] &lt;- mean(cv_data$sbp_12[fold != k])\nrmse &lt;- function(observed, predicted) {\n  stopifnot(length(observed) &gt; 0L, length(observed) == length(predicted),\n            all(is.finite(observed)), all(is.finite(predicted)))\n  sqrt(mean((observed - predicted)^2))\n}\nscores &lt;- c(model = rmse(cv_data$sbp_12, held_out),\n            benchmark = rmse(cv_data$sbp_12, benchmark))\nscores\n\n    model benchmark \n 6.467773 13.210881 \n\n\nRMSE is in mmHg. Pool squared errors before taking the square root. The benchmark predicts the training mean using the same folds."
+  },
+  {
+    "objectID": "course/session16/slides.html#validation-boundaries",
+    "href": "course/session16/slides.html#validation-boundaries",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Validation boundaries",
+    "text": "Validation boundaries\n\nKeep every visit from a participant on the same side of a split.\nHold out clinics when the target is a new clinic, or later observations when the target is the future.\nEstimate data-dependent preprocessing using training data only.\nIf validation selects a model, reserve separate data for final evaluation.\n\nNested CV separates selection and evaluation with inner and outer splits. Its implementation and the imputation/leakage comparison are optional."
+  },
+  {
+    "objectID": "course/session16/slides.html#the-whole-analysis-in-eight-steps",
+    "href": "course/session16/slides.html#the-whole-analysis-in-eight-steps",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "The whole analysis, in eight steps",
+    "text": "The whole analysis, in eight steps\n\n\n1. QuestionTwo questions from the PI\n\n\n2. InputsTwo CSVs and a manifest\n\n\n3. ChecksTable keys and quality log\n\n\n4. PreparationOne row per participant\n\n\n5. ExplorationGroup summary and plot\n\n\n6. ModelAdjusted comparison\n\n\n7. EvaluationUncertainty and prediction error\n\n\n8. ReportAnswer and reproducible files\n\n\nWe will rerun the same 80-person synthetic study from the received files. At each step, predict the output, reveal the R result, and explain the next decision.\nThe session links identify the earlier code patterns we adapt to this study."
+  },
+  {
+    "objectID": "course/session16/slides.html#turn-the-pis-request-into-questions",
+    "href": "course/session16/slides.html#turn-the-pis-request-into-questions",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "1. Turn the PI’s request into questions",
+    "text": "1. Turn the PI’s request into questions\n\nWe have a participant file with treatment assignment, age, and baseline blood pressure, plus a separate week-12 file. Please compare week-12 blood pressure between treatment groups after accounting for baseline and age. Can these inputs also predict blood pressure for a new participant? I need a figure and a short explanation of the results.\n\n\nDiscuss before revealing: What are the two questions? Which outcome, unit, and comparison do we need?\n\n\nComparison: Treatment minus Control mean week-12 SBP, adjusted for baseline SBP and age.\nPrediction: Week-12 SBP for a new participant whose baseline values and assigned arm are available."
+  },
+  {
+    "objectID": "course/session16/slides.html#agree-on-what-the-answer-must-contain",
+    "href": "course/session16/slides.html#agree-on-what-the-answer-must-contain",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "1. Agree on what the answer must contain",
+    "text": "1. Agree on what the answer must contain\n\n\n\n\n\n\n\nDecision\nSpecification for this walkthrough\n\n\n\n\nUnit and population\nOne participant, all 80 people in the supplied teaching study\n\n\nOutcome\nWeek-12 systolic blood pressure, in mmHg\n\n\nAdjusted comparison\nTreatment minus Control, conditional on baseline SBP and age\n\n\nPrediction evidence\nHeld-out RMSE compared with a training-mean benchmark\n\n\nDeliverable\nFigure, estimate with interval, prediction error, and reproducible report\n\n\n\nClarify with the PI: assignment design, eligibility, visit window, and missing-data policy. These synthetic data illustrate computation. Causal interpretation needs suitable design and assumptions."
+  },
+  {
+    "objectID": "course/session16/slides.html#import-the-two-received-files",
+    "href": "course/session16/slides.html#import-the-two-received-files",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "2. Import the two received files",
+    "text": "2. Import the two received files\n\nSession 5: import files · Session 4: data frames\n\n\n\n\nlibrary(dplyr)\nlibrary(tidyr)\nlibrary(ggplot2)\nbaseline &lt;- read.csv(\n  \"starter/data/participants.csv\")\nweek12 &lt;- read.csv(\n  \"starter/data/followup.csv\")\nhead(baseline, 3)\n\n\n\n\n\n\n\n\nid\narm\nage\nsbp_0\n\n\n\n\nP001\nControl\n56\n180.0\n\n\nP002\nControl\n69\n160.3\n\n\nP003\nControl\n62\n144.7\n\n\n\n\n\n\n\n\nid\nsbp_12\n\n\n\n\nP080\n115.7\n\n\nP079\n129.6\n\n\nP078\n115.4\n\n\n\n\n\n\n\n\nNotice: the first IDs differ between files. Matching row positions would pair the wrong people.\nPaths here are relative to the slide source. In your copied lab, use data/participants.csv and data/followup.csv."
+  },
+  {
+    "objectID": "course/session16/slides.html#record-exactly-which-files-we-used",
+    "href": "course/session16/slides.html#record-exactly-which-files-we-used",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "2. Record exactly which files we used",
+    "text": "2. Record exactly which files we used\n\nSession 5: checksums · Session 2: version history\n\n\ninput_files &lt;- c(\"starter/data/participants.csv\", \"starter/data/followup.csv\")\ninput_md5 &lt;- tools::md5sum(input_files)\nmanifest &lt;- data.frame(file = basename(input_files), md5 = unname(input_md5))\n\n\n\n\n\n\n\nfile\nmd5\n\n\n\n\nparticipants.csv\ndfe30e399c5e6d5a41078da1574621b0\n\n\nfollowup.csv\na80be0e5c89bdadf0286e48bcf396c52\n\n\n\n\n\n\nKeep received files unchanged. Record source, extraction date, version, and code revision. If available, use a data dictionary for units, allowed values, missing codes, IDs, and visit definitions.\nDiscuss: if an MD5 changes, what must we review? A matching checksum establishes byte identity, not data quality."
+  },
+  {
+    "objectID": "course/session16/slides.html#inspect-rows-ids-and-missing-values",
+    "href": "course/session16/slides.html#inspect-rows-ids-and-missing-values",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "3. Inspect rows, IDs, and missing values",
+    "text": "3. Inspect rows, IDs, and missing values\n\nSession 3: types and missingness · Session 11: functions · Session 12: checks\n\n\n\n\ninventory &lt;- function(x) {\n  data.frame(rows = nrow(x),\n    people = n_distinct(x$id),\n    missing_ID = sum(is.na(x$id)),\n    duplicate_ID = anyDuplicated(x$id),\n    missing_cells = sum(is.na(x)))\n}\naudit &lt;- bind_rows(\n  baseline = inventory(baseline),\n  week12 = inventory(week12), .id = \"table\")\n\n\n\n\n\n\n\n\ntable\nrows\npeople\n\n\n\n\nbaseline\n80\n80\n\n\nweek12\n80\n80\n\n\n\n\n\n\n\n\nTable\nMissing ID\nDuplicate*\nMissing cells\n\n\n\n\nbaseline\n0\n0\n0\n\n\nweek12\n0\n0\n0\n\n\n\n\n\n\n\n\nanyDuplicated() returns the position of the first duplicate, or 0 if none exists. Both tables currently have one row per person. In a visit table, the key may be id + visit_week."
+  },
+  {
+    "objectID": "course/session16/slides.html#check-values-before-trusting-the-table",
+    "href": "course/session16/slides.html#check-values-before-trusting-the-table",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "3. Check values before trusting the table",
+    "text": "3. Check values before trusting the table\n\nSession 3: types and logical tests · Session 5: import checks\n\n\n\n\nstr(baseline)\nvalue_checks &lt;- baseline |&gt;\n  summarise(\n    missing_age = sum(is.na(age)),\n    nonpositive_sbp = sum(sbp_0 &lt;= 0),\n    unknown_arm = sum(!arm %in%\n      c(\"Control\", \"Treatment\")))\nvalue_checks\n\n\n\n\n\n'data.frame':   80 obs. of  4 variables:\n $ id   : chr  \"P001\" \"P002\" \"P003\" \"P004\" ...\n $ arm  : chr  \"Control\" \"Control\" \"Control\" \"Control\" ...\n $ age  : int  56 69 62 51 56 69 55 55 53 64 ...\n $ sbp_0: num  180 160 145 161 152 ...\n\n\n\n\n\nmissing_age\nnonpositive_sbp\nunknown_arm\n\n\n\n\n0\n0\n0\n\n\n\n\n\n\n\n\nThese checks find no flagged values. Still confirm units and plausible ranges for the study. Keep IDs as text when leading zeros matter. Record uncertain values and decisions in an issue log."
+  },
+  {
+    "objectID": "course/session16/slides.html#join-by-id-and-account-for-every-person",
+    "href": "course/session16/slides.html#join-by-id-and-account-for-every-person",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "4. Join by ID and account for every person",
+    "text": "4. Join by ID and account for every person\n\nSession 7: left_join() and anti_join() · Session 12: assertions\n\n\n\n\nstopifnot(!anyNA(baseline$id),\n  !anyNA(week12$id),\n  !anyDuplicated(baseline$id),\n  !anyDuplicated(week12$id))\njoined &lt;- left_join(baseline, week12,\n                    by = \"id\")\njoin_counts &lt;- c(\n  baseline = nrow(baseline),\n  joined = nrow(joined),\n  no_followup = nrow(anti_join(\n    baseline, week12, by = \"id\")))\n\n\n\n\n\n\n\n\nstage\nrows\n\n\n\n\nbaseline\n80\n\n\njoined\n80\n\n\nno_followup\n0\n\n\n\n\n\n\n\n\nid\narm\nsbp_0\nsbp_12\n\n\n\n\nP001\nControl\n180.0\n172.5\n\n\nP002\nControl\n160.3\n160.5\n\n\nP003\nControl\n144.7\n158.8\n\n\n\n\n\n\n\n\nInterpret: all baseline participants have a follow-up match. Check unmatched IDs in both directions and inspect selected values, as well as the row count."
+  },
+  {
+    "objectID": "course/session16/slides.html#predict-what-a-duplicate-will-do",
+    "href": "course/session16/slides.html#predict-what-a-duplicate-will-do",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "4. Predict what a duplicate will do",
+    "text": "4. Predict what a duplicate will do\n\nSession 7: join cardinality · Session 12: inspect intermediate objects\n\n\nDiscuss before revealing: We add a second copy of one follow-up row. Will the join have 80, 81, or 160 rows?\n\n\n\n\n# Deliberately damaged teaching copy\nduplicate_demo &lt;- bind_rows(\n  week12, week12[1, ])\nbad_join &lt;- left_join(baseline,\n  duplicate_demo, by = \"id\")\nc(rows = nrow(bad_join),\n  people = n_distinct(bad_join$id))\n\n\n\n\n\n\n\n\nrows\npeople\n\n\n\n\n81\n80\n\n\n\n\n\n\n\n\nid\nn\n\n\n\n\nP080\n2\n\n\n\n\n\n\n\n\nThe same person now contributes twice. The unique-person count alone misses the problem. Resolve the duplicate before fitting. Our checked joined table remains unchanged."
+  },
+  {
+    "objectID": "course/session16/slides.html#reshape-without-creating-new-people",
+    "href": "course/session16/slides.html#reshape-without-creating-new-people",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "4. Reshape without creating new people",
+    "text": "4. Reshape without creating new people\n\nSession 7: pivot_longer() and keys\n\n\nDiscuss before revealing: We put baseline and week-12 measurements into one SBP column. How many rows and people should remain?\n\n\n\n\nvisits &lt;- joined |&gt;\n  pivot_longer(c(sbp_0, sbp_12),\n    names_to = \"visit_week\",\n    names_prefix = \"sbp_\",\n    names_transform = list(\n      visit_week = as.integer),\n    values_to = \"sbp\")\nvisits |&gt; count(visit_week)\n\n\n\n\n\n\n\n\nWeek\nRows\n\n\n\n\n0\n80\n\n\n12\n80\n\n\n\n\n\n\n\n\nid\nvisit_week\nsbp\n\n\n\n\nP001\n0\n180.0\n\n\nP001\n12\n172.5\n\n\nP002\n0\n160.3\n\n\nP002\n12\n160.5\n\n\n\n\n\n\n\n\nWide: 80 participant rows. Long: 160 participant-visit rows, still 80 people. The long-table key is id + visit_week. There are no week-4 measurements in these inputs."
+  },
+  {
+    "objectID": "course/session16/slides.html#count-before-and-after-filtering",
+    "href": "course/session16/slides.html#count-before-and-after-filtering",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "4. Count before and after filtering",
+    "text": "4. Count before and after filtering\n\nSession 3: logical conditions · Session 6: filter()\n\n\n\n\nbad_filter &lt;- visits |&gt;\n  filter(visit_week == 0 &\n         visit_week == 12)\noutcomes &lt;- visits |&gt;\n  filter(visit_week == 12)\nrequired &lt;- c(\"id\", \"arm\", \"age\",\n              \"sbp_0\", \"sbp_12\")\nrecap_keep &lt;- complete.cases(\n  joined[, required])\nrecap_data &lt;- joined[recap_keep, required]\n\n\n\n\n\n\n\n\nstep\nrows\npeople\n\n\n\n\nLong table\n160\n80\n\n\nImpossible AND\n0\n0\n\n\nWeek 12\n80\n80\n\n\nComplete analysis\n80\n80\n\n\n\n\n\n\n\n\nRepair the logic: use %in% c(0, 12) to retain both visits. Report exclusions with reasons. Here all 80 participants have complete model variables, so none are excluded."
+  },
+  {
+    "objectID": "course/session16/slides.html#describe-who-contributes-to-the-answer",
+    "href": "course/session16/slides.html#describe-who-contributes-to-the-answer",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "5. Describe who contributes to the answer",
+    "text": "5. Describe who contributes to the answer\n\nSession 4: grouped calculations · Session 6: group_by() and summarise()\n\n\n\n\ngroup_summary &lt;- recap_data |&gt;\n  group_by(arm) |&gt;\n  summarise(n = n(),\n    baseline = mean(sbp_0),\n    week12 = mean(sbp_12),\n    change = mean(sbp_12 - sbp_0),\n    .groups = \"drop\")\ngroup_summary\n\n\n\n\n\n\n\n\nArm\nn\nBaseline\nWeek 12\nChange\n\n\n\n\nControl\n40\n148.3\n144.1\n-4.2\n\n\nTreatment\n40\n145.8\n135.8\n-10.0\n\n\n\n\n\n\n\n\nAll SBP summaries are in mmHg. Change is week 12 minus baseline.\nDiscuss: what can these unadjusted means answer? What still requires the adjusted model?"
+  },
+  {
+    "objectID": "course/session16/slides.html#plot-the-relationship-we-will-model",
+    "href": "course/session16/slides.html#plot-the-relationship-we-will-model",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "5. Plot the relationship we will model",
+    "text": "5. Plot the relationship we will model\n\nSession 8: aes(), geom_point(), and labels\n\n\n\n\nsbp_plot &lt;- ggplot(recap_data,\n  aes(sbp_0, sbp_12, colour = arm,\n      shape = arm)) +\n  geom_point(size = 2.5) +\n  labs(x = \"Baseline SBP (mmHg)\",\n       y = \"Week-12 SBP (mmHg)\",\n       colour = NULL, shape = NULL) +\n  theme_minimal(base_size = 16)\nsbp_plot\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nRead the figure: describe baseline association, group overlap, and unusual points. The plot has 80 people. It does not adjust for age or establish a causal effect."
+  },
+  {
+    "objectID": "course/session16/slides.html#estimate-the-adjusted-comparison",
+    "href": "course/session16/slides.html#estimate-the-adjusted-comparison",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "6. Estimate the adjusted comparison",
+    "text": "6. Estimate the adjusted comparison\n\nSession 4: factors · Session 16: lm() and confint()\n\n\n\n\nrecap_data$arm &lt;- factor(\n  recap_data$arm,\n  levels = c(\"Control\", \"Treatment\"))\nrecap_fit &lt;- lm(\n  sbp_12 ~ sbp_0 + age + arm,\n  data = recap_data, na.action = na.fail)\narm_ci &lt;- confint(recap_fit,\n                  \"armTreatment\")\narm_estimate &lt;- coef(recap_fit)[\n  \"armTreatment\"]\n\n\n\n\n\n\n\n\nn\nEstimate\n95% lower\n95% upper\n\n\n\n\n80\n-6.77\n-9.62\n-3.91\n\n\n\n\n\n\n\n\nInterpret: at the same baseline SBP and age, the fitted Treatment mean is 6.77 mmHg lower than Control. The interval describes uncertainty in the adjusted mean comparison."
+  },
+  {
+    "objectID": "course/session16/slides.html#inspect-the-fit-before-reporting-it",
+    "href": "course/session16/slides.html#inspect-the-fit-before-reporting-it",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "6. Inspect the fit before reporting it",
+    "text": "6. Inspect the fit before reporting it\n\nSession 12: trace results to inputs · Session 16: diagnostics\n\n\n\n\nrecap_diagnostics &lt;- data.frame(\n  id = recap_data$id,\n  fitted = fitted(recap_fit),\n  residual = residuals(recap_fit),\n  cook = cooks.distance(recap_fit))\nrecap_diagnostics |&gt;\n  arrange(desc(cook)) |&gt;\n  slice_head(n = 2)\n\n\n\n\n\n\n\nid\nfitted\nresidual\ncook\n\n\n\n\nP048\n123.59\n20.44\n0.22\n\n\nP063\n118.59\n13.40\n0.09\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nWhich IDs would you inspect first? Revisit Q–Q and influence plots from Part 1. A small residual or a good-looking plot does not prove the model is adequate."
+  },
+  {
+    "objectID": "course/session16/slides.html#choose-evidence-for-each-question",
+    "href": "course/session16/slides.html#choose-evidence-for-each-question",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "7. Choose evidence for each question",
+    "text": "7. Choose evidence for each question\n\nSession 14: simulation design · Session 15: resampling\n\n\nDiscuss before revealing: Which method estimates uncertainty in a coefficient? Which assesses prediction for a new person?\n\n\n\n\n\n\n\n\n\n\nMethod\nWhat we vary\nQuestion it can answer\n\n\n\n\nSimulation (14)\nDatasets under specified truth\nHow does a method behave under these assumptions?\n\n\nBootstrap (15)\nResampled participants\nHow variable is our estimate?\n\n\nPermutation (15)\nLabels under a justified null scheme\nIs the statistic unusual under this null?\n\n\nCross-validation (16)\nTraining and assessment roles\nHow well do we predict held-out people?\n\n\n\n\nThe model interval already answers the uncertainty question under its assumptions. Next we adapt the bootstrap as a course connection, then evaluate prediction with CV."
+  },
+  {
+    "objectID": "course/session16/slides.html#reuse-the-bootstrap-with-a-regression",
+    "href": "course/session16/slides.html#reuse-the-bootstrap-with-a-regression",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "7. Reuse the bootstrap with a regression",
+    "text": "7. Reuse the bootstrap with a regression\n\nSession 11: functions · Session 13: iteration · Session 15: within-arm bootstrap\n\n\nbootstrap_arm &lt;- function(data) {\n  rows &lt;- split(seq_len(nrow(data)), data$arm)\n  draw &lt;- unlist(lapply(rows, function(i)\n    i[sample.int(length(i), length(i), replace = TRUE)]))\n  coef(lm(sbp_12 ~ sbp_0 + age + arm,\n          data = data[draw, ], na.action = na.fail))[[\"armTreatment\"]]\n}\nset.seed(1615)\nboot_arm &lt;- replicate(1000, bootstrap_arm(recap_data))\nstopifnot(length(boot_arm) == 1000L, all(is.finite(boot_arm)))\n\nResample whole participants within each arm, preserving their paired measurements. We adapt Session 15’s resampling unit and replace its statistic with a regression coefficient.\nPredict: should the 1,000 estimates all equal the original coefficient?"
+  },
+  {
+    "objectID": "course/session16/slides.html#see-how-the-adjusted-estimate-varies",
+    "href": "course/session16/slides.html#see-how-the-adjusted-estimate-varies",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "7. See how the adjusted estimate varies",
+    "text": "7. See how the adjusted estimate varies\n\nSession 15: percentile intervals · Session 14: seeds and Monte Carlo precision\n\n\n\n\nboot_interval &lt;- quantile(\n  boot_arm, c(.025, .975))\nintervals &lt;- data.frame(\n  method = c(\"Model\", \"Bootstrap\"),\n  lower = c(arm_ci[1], boot_interval[1]),\n  upper = c(arm_ci[2], boot_interval[2]))\nintervals\n\n\n\n\n\n\n\n95% interval\nLower\nUpper\n\n\n\n\nModel\n-9.62\n-3.91\n\n\nBootstrap\n-9.75\n-3.91\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSolid line: original estimate. Dashed lines: bootstrap percentile interval. Assume independent participants within arm. More resamples improve computational precision, not sample size."
+  },
+  {
+    "objectID": "course/session16/slides.html#compare-predictions-on-unseen-people",
+    "href": "course/session16/slides.html#compare-predictions-on-unseen-people",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "7. Compare predictions on unseen people",
+    "text": "7. Compare predictions on unseen people\n\nSession 11: functions · Session 13: loops · Session 16: cross-validation\n\n\n\n\n# Helpers defined in Part 1\nset.seed(1651)\nrecap_fold &lt;- make_folds(recap_data$arm)\nrecap_prediction &lt;- cv_predict(\n  recap_data, recap_fold)\nrecap_benchmark &lt;- rep(NA_real_,\n                       nrow(recap_data))\nfor (k in 1:5) {\n  test &lt;- recap_fold == k\n  recap_benchmark[test] &lt;- mean(\n    recap_data$sbp_12[!test])\n}\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFive folds: 64 training / 16 assessment, with one held-out prediction per person. Lower RMSE is better. Both methods use identical folds. This does not establish performance in a new clinic."
+  },
+  {
+    "objectID": "course/session16/slides.html#keep-each-prediction-connected-to-its-id",
+    "href": "course/session16/slides.html#keep-each-prediction-connected-to-its-id",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "7. Keep each prediction connected to its ID",
+    "text": "7. Keep each prediction connected to its ID\n\nSession 4: data frames · Session 12: alignment checks · Session 16: validation units\n\n\n\n\nrecap_predictions &lt;- data.frame(\n  id = recap_data$id,\n  fold = recap_fold,\n  observed = recap_data$sbp_12,\n  prediction = recap_prediction,\n  benchmark = recap_benchmark)\nrecap_predictions |&gt;\n  select(id, fold, observed, prediction) |&gt;\n  slice_head(n = 4)\n\n\n\n\n\n\n\n\nid\nfold\nobserved\nprediction\n\n\n\n\nP001\n2\n172.5\n169.2\n\n\nP002\n4\n160.5\n156.8\n\n\nP003\n1\n158.8\n141.1\n\n\nP004\n1\n158.4\n152.7\n\n\n\n\n\n\n\n\ncheck\ncount\n\n\n\n\nParticipants\n80\n\n\nUnique IDs\n80\n\n\nFinite predictions\n80\n\n\n\n\n\n\n\n\nDiscuss: if a person has three visits, how should we assign folds?\n\nKeep their visits together. Hold out clinics for a new-clinic target, or later time periods for future prediction."
+  },
+  {
+    "objectID": "course/session16/slides.html#write-the-answer-the-pi-asked-for",
+    "href": "course/session16/slides.html#write-the-answer-the-pi-asked-for",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "8. Write the answer the PI asked for",
+    "text": "8. Write the answer the PI asked for\n\nSession 1: code and interpretation in a report · Session 16: estimation versus prediction\n\n\nDiscuss before revealing: Give a two-sentence answer: one for the comparison and one for prediction. Include units and uncertainty.\n\n\nAdjusted comparison: Among 80 synthetic participants, Treatment had an estimated 6.77 mmHg lower mean week-12 SBP than Control at the same baseline SBP and age. The Treatment-minus-Control estimate was -6.77 mmHg (95% model interval -9.62 to -3.91).\nPrediction: Five-fold CV RMSE was 6.47 mmHg, compared with 13.21 mmHg for the training-mean benchmark on the same folds.\n\n\nScope: no exclusions were needed. The formula was prespecified. These results describe a teaching dataset. They do not establish a clinical treatment effect or external predictive performance."
+  },
+  {
+    "objectID": "course/session16/slides.html#save-outputs-that-a-colleague-can-inspect",
+    "href": "course/session16/slides.html#save-outputs-that-a-colleague-can-inspect",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "8. Save outputs that a colleague can inspect",
+    "text": "8. Save outputs that a colleague can inspect\n\nSession 5: RDS and CSV · Session 1: reproducible reports · Session 2: Git\n\n\nrecap_bundle &lt;- list(data = recap_data, model = recap_fit,\n  predictions = recap_predictions, rmse = recap_scores,\n  bootstrap = boot_arm, inputs = manifest,\n  seeds = c(folds = 1651, bootstrap = 1615), session = sessionInfo())\ndir.create(\"output\", showWarnings = FALSE)\nsaveRDS(recap_bundle, \"output/course-summary-bundle.rds\")\nwrite.csv(group_summary, \"output/course-summary-groups.csv\", row.names = FALSE)\nwrite.csv(recap_predictions, \"output/course-summary-predictions.csv\", row.names = FALSE)\nwrite.csv(manifest, \"output/course-summary-inputs.csv\", row.names = FALSE)\nggsave(\"output/course-summary-sbp.png\", sbp_plot, width = 7, height = 4)\n\nKeep input and code versions, exclusions, seeds, and the environment with the results. Use a project README to name the input folder, entry-point report, and expected outputs."
+  },
+  {
+    "objectID": "course/session16/slides.html#read-the-saved-bundle-back",
+    "href": "course/session16/slides.html#read-the-saved-bundle-back",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "8. Read the saved bundle back",
+    "text": "8. Read the saved bundle back\n\nSession 5: readRDS() · Session 12: permanent checks\n\n\n\n\nrestored &lt;- readRDS(\n  \"output/course-summary-bundle.rds\")\nhandoff_checks &lt;- c(\n  IDs = identical(restored$data$id,\n                  recap_data$id),\n  predictions = identical(\n    restored$predictions, recap_predictions),\n  inputs = identical(restored$inputs,\n                     manifest))\nstopifnot(all(handoff_checks))\n\n\n\n\n\n\n\n\ncheck\npassed\n\n\n\n\nIDs\nTRUE\n\n\npredictions\nTRUE\n\n\ninputs\nTRUE\n\n\n\n\n\n\n\n\nfile\n\n\n\n\ncourse-summary-bundle.rds\n\n\ncourse-summary-groups.csv\n\n\ncourse-summary-inputs.csv\n\n\ncourse-summary-predictions.csv\n\n\ncourse-summary-sbp.png\n\n\n\n\n\n\n\n\nNext check: rerun from a clean R session and render the report. A successful readback checks file serialization, not the entire analysis or instructions. Include source, rendered report, figure, input access, limitations, and rerun instructions."
+  },
+  {
+    "objectID": "course/session16/slides.html#how-the-course-produced-these-results",
+    "href": "course/session16/slides.html#how-the-course-produced-these-results",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "How the course produced these results",
+    "text": "How the course produced these results\n\n\n\n\n\n\n\nCourse skills\nEvidence now visible in our analysis\n\n\n\n\n1–2: reports and version control\nRendered answer, source, and documented code revision\n\n\n3–5: objects, tables, imports\nTypes, missingness checks, row inventory, and MD5 manifest\n\n\n6–7: manipulation, joins, reshaping\nGroup counts, matched IDs, 80 wide / 160 long rows\n\n\n8: visualization\nLabeled baseline-versus-week-12 scatterplot\n\n\n11–13: functions, debugging, iteration\nReusable checks, resampling function, CV loop\n\n\n14–16: simulation, resampling, modeling\nReproducible seeds, bootstrap distribution, fitted model, CV error\n\n\n\n9: AI-assisted coding supports drafting only with review and tests. 10: Python offers another implementation of the same workflow. Neither is required for this R analysis."
+  },
+  {
+    "objectID": "course/session16/slides.html#when-the-next-project-has-messier-data",
+    "href": "course/session16/slides.html#when-the-next-project-has-messier-data",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "When the next project has messier data",
+    "text": "When the next project has messier data\nWe have completed the analysis of the two supplied files. The next slides retain the preparation reminders for a different project with repeated visits, dates, and counts.\n\nTransfer exercise: the PI now sends baseline, week-4, and week-12 visits from several clinics. Some scheduled visits never appear. One date column mixes formats, and one count is negative. What must change before we can reuse our analysis?\n\nStart with the question, table units, eligibility, and visit schedule. Use the workflow reference as a checklist."
+  },
+  {
+    "objectID": "course/session16/slides.html#reference-project-files-and-provenance",
+    "href": "course/session16/slides.html#reference-project-files-and-provenance",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Reference: project files and provenance",
+    "text": "Reference: project files and provenance\n\nSession 5: import checks · Session 7: cleaning and joins\n\nKeep received data unchanged. Save cleaning and analysis decisions in code.\nproject/\n  data/raw/         received files\n  data/derived/     reproducible intermediate datasets\n  R/               reusable functions\n  report.qmd       analysis and interpretation\n  output/          generated tables and figures\n  README           inputs, versions, entry point, rerun instructions\nRecord the source, extraction date, received filename, version, and expected contents. Use relative paths and Git for code and documented decisions."
+  },
+  {
+    "objectID": "course/session16/slides.html#reference-missing-visits-and-dates",
+    "href": "course/session16/slides.html#reference-missing-visits-and-dates",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Reference: missing visits and dates",
+    "text": "Reference: missing visits and dates\n\nSession 5: import checks · Session 7: cleaning and joins\n\n\n\n\n\n\n\n\nExample\nWhat to check\n\n\n\n\nWeek-12 row exists but SBP is missing\nMissing outcome within an observed visit\n\n\nNo week-12 row for an eligible participant\nMissing expected visit; compare with the visit schedule\n\n\n03/04/2026 mixed with 2026-04-03\nConfirm month/day order before parsing\n\n\n2026-02-30 or visit before enrollment\nInvalid date or impossible time ordering\n\n\n\nKeep the original date text. After parsing, count new missing values and inspect the affected IDs. A missing-value count alone cannot detect a visit row that never appeared in the file. Account for eligibility and visits not yet due."
+  },
+  {
+    "objectID": "course/session16/slides.html#reference-values-types-and-categories",
+    "href": "course/session16/slides.html#reference-values-types-and-categories",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Reference: values, types, and categories",
+    "text": "Reference: values, types, and categories\n\nSession 5: import checks · Session 7: cleaning and joins\n\n\n\n\n\n\n\n\nExample\nCheck and possible action\n\n\n\n\nEvent count = -2\nInvalid for a nonnegative count; investigate the source\n\n\nEvent count = 0\nMay be real, a missing code, or a failed measurement; confirm meaning\n\n\nCount = 2.5\nCheck whether the variable is truly an integer count or an adjusted value\n\n\n\"140 mmHg\" in a numeric field\nInspect parsing failures and confirm units\n\n\n\"Treatment \" and \"treatment\"\nInspect labels before standardizing categories\n\n\nID \"0012\" becomes numeric 12\nPreserve identifiers as text when leading zeros matter\n\n\n\nUse study-specific ranges and rules. Flag uncertain records for review rather than silently converting them into plausible values."
+  },
+  {
+    "objectID": "course/session16/slides.html#reference-table-units-and-join-relationships",
+    "href": "course/session16/slides.html#reference-table-units-and-join-relationships",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Reference: table units and join relationships",
+    "text": "Reference: table units and join relationships\n\nSession 5: import checks · Session 7: cleaning and joins\n\n\n\n\n\n\n\n\n\nJoin\nExpected relationship\nExpected output\n\n\n\n\nParticipants to one week-12 outcome per person\nOne-to-one\nOne row per participant\n\n\nParticipants to all visits\nOne-to-many\nOne row per matched participant-visit\n\n\nTwo visit tables on participant ID alone\nOften unintended many-to-many\nMultiplication of visit rows\n\n\n\nFor visit-level matching, include visit in the key. For repeated specimens, include the specimen identifier when the question needs that level.\nState which table determines the rows to retain and what unmatched keys mean. A participant appearing twice in the supposed week-12 table is a problem to resolve."
+  },
+  {
+    "objectID": "course/session16/slides.html#transfer-exercise-find-the-absent-visit",
+    "href": "course/session16/slides.html#transfer-exercise-find-the-absent-visit",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Transfer exercise: find the absent visit",
+    "text": "Transfer exercise: find the absent visit\n\nSession 3: NA · Session 7: anti_join()\n\n\nDiscuss before revealing: Would sum(is.na(sbp)) find a visit row that never arrived?\n\n\n\n\n# Illustrative mini-table, not study data\nexpected &lt;- expand_grid(\n  id = c(\"A\", \"B\"), visit_week = c(4, 12))\nreceived &lt;- data.frame(\n  id = c(\"A\", \"A\", \"B\"),\n  visit_week = c(4, 12, 4),\n  sbp = c(140, NA, 135))\nabsent &lt;- anti_join(expected, received,\n  by = c(\"id\", \"visit_week\"))\n\n\n\n\n\n\n\n\nid\nvisit_week\nsbp\n\n\n\n\nA\n4\n140\n\n\nA\n12\nNA\n\n\nB\n4\n135\n\n\n\n\n\n\nExpected visit with no received row\n\n\nid\nvisit_week\n\n\n\n\nB\n12\n\n\n\n\n\n\n\n\nA has a recorded week-12 visit with missing SBP. B has no week-12 row at all. Build the expected schedule from eligibility and visits already due before declaring a visit absent."
+  },
+  {
+    "objectID": "course/session16/slides.html#exit-check-explain-the-whole-analysis",
+    "href": "course/session16/slides.html#exit-check-explain-the-whole-analysis",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Exit check: explain the whole analysis",
+    "text": "Exit check: explain the whole analysis\n\nWhat questions did we extract from the PI’s paragraph?\nWhy did 160 long-table rows still represent only 80 participants?\nWhich check caught the deliberately duplicated follow-up record?\nWhat does the adjusted interval tell us that CV RMSE does not?\nWhich saved object and earlier session would you revisit to audit each result?\n\nPair activity: one person explains the analysis to the PI. The other traces each number to a table, model, or prediction file and names the code that produced it.\nKeep the workflow reference for your final project."
+  },
+  {
+    "objectID": "course/session16/slides.html#optional-practice-and-references",
+    "href": "course/session16/slides.html#optional-practice-and-references",
+    "title": "Regression, Cross-Validation, and Course Summary",
+    "section": "Optional practice and references",
+    "text": "Optional practice and references\n\nMissing predictors and training-only preprocessing\nBinary prediction, numerical methods, and structured text\nR linear models\nR prediction intervals\n\nThe supplements provide further practice beyond regression, cross-validation, and the course summary."
   },
   {
     "objectID": "course/session16/supplement.html",
@@ -9028,6 +9406,13 @@
     "title": "Session 16 optional supplements",
     "section": "Keep pattern matching within its scope",
     "text": "Keep pattern matching within its scope\n\nA valid-looking identifier is not evidence of a valid study record.\nA text mention is not equivalent to a confirmed condition or medication use.\nClinical negation and ambiguous instructions need domain-aware review.\nDate strings need date parsing and calendar validation, already introduced earlier.\n\nUse a documented grammar for structured text. Keep uncertain records visible."
+  },
+  {
+    "objectID": "course/session16/supplement.html#optional-split-sensitivity",
+    "href": "course/session16/supplement.html#optional-split-sensitivity",
+    "title": "Session 16 optional supplements",
+    "section": "Optional split sensitivity",
+    "text": "Optional split sensitivity\n\nrepeat_scores &lt;- vapply(1661:1670, function(seed) {\n  set.seed(seed)\n  rmse(cv_data$sbp_12, cv_predict(cv_data, make_folds(cv_data$arm)))\n}, numeric(1))\nstopifnot(all(is.finite(repeat_scores)))\nrange(repeat_scores)\n\n[1] 6.829283 7.334315\n\n\nThese runs describe sensitivity to fold assignment on the same sample. Their spread is not a sampling confidence interval."
   },
   {
     "objectID": "course/session13/slides.html#where-we-are",
@@ -10126,7 +10511,7 @@
     "href": "index.html#course-sequence",
     "title": "BIOS6301: Introduction to Statistical Computing",
     "section": "Course sequence",
-    "text": "Course sequence\n\n\n\nSession\nTopic\nMain emphasis\n\n\n\n\n0\nSetup and orientation\nself-study diagnostic\n\n\n1\nReproducible documents and workflow\nRStudio, R Markdown, and Quarto\n\n\n2\nGit and GitHub\nversion control\n\n\n3\nR objects\nbase R foundations\n\n\n4\nData structures and base-R handling\ncontainers and base R\n\n\n5\nGetting data into R\nfiles, checks, and dates\n\n\n6\nTidy data and dplyr\ntidyverse + base verification\n\n\n7\nJoins, reshaping, and cleaning\nrelated tables, text, factors, and dates\n\n\n8\nVisualization\nbase graphics + ggplot2\n\n\n9\nPositron and AI-assisted coding\nCopilot verification and policy\n\n\n10\nPython introduction for R users\ntranslation from familiar R\n\n\n11\nControl flow and functions\nbase R programming\n\n\n12\nDebugging and numerical reliability\nreliable code\n\n\n13\nIteration, vectorization, and functionals\nloops, base functionals, and purrr\n\n\n14\nRandom generation and simulation\nMonte Carlo studies\n\n\n15\nResampling\nbootstrap, permutation, paired data, and resampling units\n\n\n16\nModels and course review\nmodel interpretation, cross-validation, course recap, and handoff"
+    "text": "Course sequence\n\n\n\nSession\nTopic\nMain emphasis\n\n\n\n\n0\nSetup and orientation\nself-study diagnostic\n\n\n1\nReproducible documents and workflow\nRStudio, R Markdown, and Quarto\n\n\n2\nGit and GitHub\nversion control\n\n\n3\nR objects\nbase R foundations\n\n\n4\nData structures and base-R handling\ncontainers and base R\n\n\n5\nGetting data into R\nfiles, checks, and dates\n\n\n6\nTidy data and dplyr\ntidyverse + base verification\n\n\n7\nJoins, reshaping, and cleaning\nrelated tables, text, factors, and dates\n\n\n8\nVisualization\nbase graphics + ggplot2\n\n\n9\nPositron and AI-assisted coding\nCopilot verification and policy\n\n\n10\nPython introduction for R users\ntranslation from familiar R\n\n\n11\nControl flow and functions\nbase R programming\n\n\n12\nDebugging and numerical reliability\nreliable code\n\n\n13\nIteration, vectorization, and functionals\nloops, base functionals, and purrr\n\n\n14\nRandom generation and simulation\nMonte Carlo studies\n\n\n15\nResampling\nbootstrap, permutation, paired data, and resampling units\n\n\n16\nRegression and course summary\nlinear regression and cross-validation; detailed course summary"
   },
   {
     "objectID": "index.html#assignments",
@@ -10176,5 +10561,19 @@
     "title": "Final examination",
     "section": "Supplied files",
     "text": "Supplied files\nThe ZIP contains exactly three files:\n\n\n\nFile\nPurpose\n\n\n\n\nactg175-student.html\nQuestions, instructions, and data dictionary\n\n\ndata/baseline.csv\nParticipant-level baseline data\n\n\ndata/cd4-visits.csv\nCD4 measurements by visit\n\n\n\nThe questions HTML can also be read offline after extracting the ZIP."
+  },
+  {
+    "objectID": "course/session16/workflow-reference.html",
+    "href": "course/session16/workflow-reference.html",
+    "title": "The Reproducible Analysis Workflow",
+    "section": "",
+    "text": "Choose an analysis for the question. Keep the evidence needed to check each step.\nThroughout: use functions and iteration for repeated work (11, 13), debug and check intermediate results (12), review and disclose AI assistance (9), and track changes with Git (2). Python (10) can implement the same workflow when appropriate."
+  },
+  {
+    "objectID": "course/session16/workflow-reference.html#match-the-computation-to-the-question",
+    "href": "course/session16/workflow-reference.html#match-the-computation-to-the-question",
+    "title": "The Reproducible Analysis Workflow",
+    "section": "Match the computation to the question",
+    "text": "Match the computation to the question\n\n\n\n\n\n\n\n\nMethod\nPurpose\nCheck\n\n\n\n\nSimulation\nStudy a method under known truth\nData-generating assumptions, seeds, failures, Monte Carlo error\n\n\nBootstrap\nEstimate sampling uncertainty\nResampling unit, estimator, interval method, stability\n\n\nPermutation\nAssess evidence under a specified null\nPermitted assignments and the null hypothesis\n\n\nCross-validation\nAssess prediction on held-out observations\nTraining-only fitting/preprocessing, appropriate splits, benchmark\n\n\n\nAn analysis need not use every method. Diagnostic plots and held-out prediction answer different questions. A reproducible result still needs a justified analysis.\nHandoff: inputs and provenance; code and revision; seeds; analysis sample and rules; outputs and checks; interpretation and limitations; environment and rerun instructions; AI-use disclosure. Use this outline to plan your final project."
   }
 ]

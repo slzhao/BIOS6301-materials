@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Session 16 · Models, validation, and course review – BIOS6301 · Student Materials</title>
+<title>Session 16 · Regression, Cross-Validation, and Course Summary – BIOS6301 · Student Materials</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -121,6 +121,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="dropdown-item" href="../../midterm/index.html">
  <span class="dropdown-text">Midterm · Due October 30</span></a>
   </li>
+        <li>
+    <a class="dropdown-item" href="../../final-exam/index.html">
+ <span class="dropdown-text">Final exam · ACTG 175 project</span></a>
+  </li>
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -222,7 +226,7 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li>
     <a class="dropdown-item" href="../../course/session16/index.html">
- <span class="dropdown-text">16 · Models and course review</span></a>
+ <span class="dropdown-text">16 · Regression and course summary</span></a>
   </li>
     </ul>
   </li>
@@ -249,10 +253,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
 
   <ul>
-  <li><a href="#the-statistical-computing-sequence" id="toc-the-statistical-computing-sequence" class="nav-link active" data-scroll-target="#the-statistical-computing-sequence">The statistical computing sequence</a></li>
-  <li><a href="#outline-and-applied-practice" id="toc-outline-and-applied-practice" class="nav-link" data-scroll-target="#outline-and-applied-practice">Outline and applied practice</a></li>
-  <li><a href="#course-recap" id="toc-course-recap" class="nav-link" data-scroll-target="#course-recap">Course recap</a></li>
+  <li><a href="#outline-and-applied-practice" id="toc-outline-and-applied-practice" class="nav-link active" data-scroll-target="#outline-and-applied-practice">Outline and applied practice</a></li>
   <li><a href="#materials" id="toc-materials" class="nav-link" data-scroll-target="#materials">Materials</a></li>
+  <li><a href="#optional-follow-up" id="toc-optional-follow-up" class="nav-link" data-scroll-target="#optional-follow-up">Optional follow-up</a></li>
   </ul>
 </nav>
     </div>
@@ -261,7 +264,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Session 16 · Models, validation, and course review</h1>
+<h1 class="title">Session 16 · Regression, Cross-Validation, and Course Summary</h1>
 </div>
 
 
@@ -278,58 +281,36 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="the-statistical-computing-sequence" class="level2">
-<h2 class="anchored" data-anchor-id="the-statistical-computing-sequence">The statistical computing sequence</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Session</th>
-<th>Focus</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>14</td>
-<td>Known-truth simulation: design, performance, failures, and Monte Carlo uncertainty</td>
-</tr>
-<tr class="even">
-<td>15</td>
-<td>Bootstrap, permutation, and resampling design</td>
-</tr>
-<tr class="odd">
-<td>16</td>
-<td>Models, cross-validation, broader tools, course recap, and handoff</td>
-</tr>
-</tbody>
-</table>
-</section>
+<p>This session has two parts:</p>
+<ol type="1">
+<li><strong>Regression and cross-validation:</strong> use the same 80 complete synthetic participants to fit and interpret a linear regression, diagnose the fit, make predictions, and evaluate held-out prediction error.</li>
+<li><strong>Course summary:</strong> work through the same study from a PI’s request to a reproducible answer, with executed code, revealed results, plots, discussion prompts, and links to the earlier sessions behind each step.</li>
+</ol>
 <section id="outline-and-applied-practice" class="level2">
 <h2 class="anchored" data-anchor-id="outline-and-applied-practice">Outline and applied practice</h2>
 <ol type="1">
-<li><strong>Define and fit the analysis</strong> — Specify the model sbp_12 ~ sbp_0 + age + arm. Define complete cases using those model variables, retain excluded IDs, and set Control as the reference. Fit with na.fail, extract an estimate/interval table, and check the analysis count. Inspect the supplied model-matrix check.</li>
-<li><strong>Predict and diagnose</strong> — Construct new_people with baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Create an ID-linked diagnostic table and inspect residual and influence plots.</li>
-<li><strong>Construct checked folds</strong> — Return to all 80 participants in trial, including the three missing baseline values. Use the supplied make_folds() to create five folds stratified by arm. Check unique IDs, fold counts, and disjoint training/assessment IDs. Trace one split before repeating it.</li>
-<li><strong>Predict held-out participants</strong> — Complete cv_predict(data, fold) using the scaffold. Within each fold, estimate baseline imputation from training rows only, fit the regression, and predict assessment rows. Preserve one finite prediction per participant. Compare pooled RMSE with a training-mean benchmark using identical folds.</li>
-<li><strong>Audit leakage and validation design</strong> — Compare with deliberately global imputation using the same folds. Explain the information leak regardless of the direction of the RMSE difference. State how splits change for repeated visits, a new clinic, or future observations. Repeated-fold sensitivity is an optional extension.</li>
-<li><strong>Prepare a reproducible handoff</strong> — Save the coefficient table, ID-linked held-out predictions and folds, RMSE comparison, analysis bundle, and sessionInfo. Verify the saved bundle can be read back. Document the separate complete-case model and imputed prediction workflow, seeds, inputs, and entry point.</li>
+<li><strong>Prepare and explore</strong> — State the comparison and prediction questions. Run the supplied import and ID-based join. Explain the checks, confirm 80 complete participants, and produce a group summary and a labeled plot.</li>
+<li><strong>Fit and inspect</strong> — Fit <code>sbp_12 ~ sbp_0 + age + arm</code> with Control as the reference and <code>na.fail</code>. Inspect the design matrix, extract estimates and confidence intervals, and explain the coefficient table and fit summary. Verify the fitted sample and <code>X %*% coef(fit)</code>, then interpret the treatment coefficient in mmHg.</li>
+<li><strong>Predict and diagnose</strong> — Predict for baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Inspect residual, Q–Q, and influence plots, check prediction inputs, and retain IDs in a diagnostic table.</li>
+<li><strong>Validate predictions</strong> — Use the supplied fold helper on the same 80 participants. Trace one split, complete the CV function, and check disjoint IDs, finite predictions, and one assessment per participant. Compare pooled RMSE with a training-mean benchmark on identical folds.</li>
+<li><strong>Review the workflow</strong> — Follow the same two input files through executed checks, an ID join, reshaping, group summaries, plots, an adjusted estimate, bootstrap uncertainty, CV error, and a written answer to the PI. Predict outputs before revealing them and identify the earlier session behind each calculation. Use the separate messy-data examples to discuss missing visits, dates, counts, and join failures.</li>
+<li><strong>Prepare a reproducible handoff</strong> — Save coefficients, ID-linked held-out predictions and folds, RMSE, an analysis bundle, and session information. Read the bundle back. Document inputs, code revision, seeds, the 80-person sample, and rerun instructions.</li>
 </ol>
-</section>
-<section id="course-recap" class="level2">
-<h2 class="anchored" data-anchor-id="course-recap">Course recap</h2>
-<p>Use the Sessions 0–16 course map to connect data preparation, reliable code, statistical evidence, and reproducible reporting. Complete the workflow audit and explain how earlier skills support this analysis. Broader numerical tools remain a brief overview with optional practice.</p>
 </section>
 <section id="materials" class="level2">
 <h2 class="anchored" data-anchor-id="materials">Materials</h2>
 <ul>
 <li><a href="../../course/session16/slides.html">Lecture slides</a></li>
 <li><a href="../../course/session16/lab.html">Guided lab</a></li>
+<li>One-page workflow reference: <a href="../../course/session16/workflow-reference.html">HTML</a> or <a href="workflow-reference.pdf">printable PDF</a></li>
 <li>Starter: <a href="starter/practical-lab.qmd">Quarto</a> or <a href="starter/practical-lab.Rmd">R Markdown</a></li>
-<li><a href="../../course/session16/supplement.html">Optional supplements: binary prediction, numerical methods, and structured text</a></li>
+<li>Data: <a href="starter/data/participants.csv">participants.csv</a> and <a href="starter/data/followup.csv">followup.csv</a></li>
+<li><a href="../../course/session16/supplement.html">Optional supplements</a></li>
 </ul>
+</section>
+<section id="optional-follow-up" class="level2">
+<h2 class="anchored" data-anchor-id="optional-follow-up">Optional follow-up</h2>
+<p>Missing-data preprocessing and leakage, repeated folds, binary prediction, numerical methods, and structured text are extensions outside the required lab. Use the workflow reference to plan your final project and document checks.</p>
 
 
 </section>

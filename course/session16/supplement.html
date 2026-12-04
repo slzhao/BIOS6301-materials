@@ -149,8 +149,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Homework 2 · Import and analysis</span></a>
   </li>
         <li>
+    <a class="dropdown-item" href="../../homework/homework03/index.html">
+ <span class="dropdown-text">Homework 3 · Functions and iteration</span></a>
+  </li>
+        <li>
     <a class="dropdown-item" href="../../midterm/index.html">
  <span class="dropdown-text">Midterm · Due October 30</span></a>
+  </li>
+        <li>
+    <a class="dropdown-item" href="../../final-exam/index.html">
+ <span class="dropdown-text">Final exam · ACTG 175 project</span></a>
   </li>
     </ul>
   </li>
@@ -253,7 +261,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>
         <li>
     <a class="dropdown-item" href="../../course/session16/index.html">
- <span class="dropdown-text">16 · Models and validation</span></a>
+ <span class="dropdown-text">16 · Regression and course summary</span></a>
   </li>
     </ul>
   </li>
@@ -310,6 +318,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#test-near-misses-and-semantic-failures" id="toc-test-near-misses-and-semantic-failures" class="nav-link" data-scroll-target="#test-near-misses-and-semantic-failures">Test near misses and semantic failures</a></li>
   <li><a href="#review-before-joining" id="toc-review-before-joining" class="nav-link" data-scroll-target="#review-before-joining">Review before joining</a></li>
   <li><a href="#keep-pattern-matching-within-its-scope" id="toc-keep-pattern-matching-within-its-scope" class="nav-link" data-scroll-target="#keep-pattern-matching-within-its-scope">Keep pattern matching within its scope</a></li>
+  </ul></li>
+  <li><a href="#optional-validation-with-missing-predictors" id="toc-optional-validation-with-missing-predictors" class="nav-link" data-scroll-target="#optional-validation-with-missing-predictors">Optional validation with missing predictors</a>
+  <ul class="collapse">
+  <li><a href="#optional-split-sensitivity" id="toc-optional-split-sensitivity" class="nav-link" data-scroll-target="#optional-split-sensitivity">Optional split sensitivity</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -698,6 +710,93 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Date strings need date parsing and calendar validation, already introduced earlier.</li>
 </ul>
 <p>Use a documented grammar for structured text. Keep uncertain records visible.</p>
+</section>
+</section>
+<section id="optional-validation-with-missing-predictors" class="level1">
+<h1>Optional validation with missing predictors</h1>
+<p>This extension uses the synthetic <code>trial</code> from this supplement’s setup, where three baseline values are missing. Its complete-case coefficient analysis has 77 participants. Prediction uses all 80 with a training-only imputation rule. This is separate from the complete-data core lab. Mean imputation illustrates information flow, not a general recommendation for missing-data analysis.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>make_folds <span class="ot">&lt;-</span> <span class="cf">function</span>(arm, <span class="at">k =</span> <span class="dv">5</span>L) {</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(arm), <span class="fu">length</span>(k) <span class="sc">==</span> <span class="dv">1</span>L, k <span class="sc">&gt;=</span> <span class="dv">2</span>L,</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>            k <span class="sc">==</span> <span class="fu">as.integer</span>(k), <span class="fu">all</span>(<span class="fu">table</span>(arm) <span class="sc">&gt;=</span> k))</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  fold <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="fu">length</span>(arm))</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">split</span>(<span class="fu">seq_along</span>(arm), arm))</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    fold[i] <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="fu">seq_len</span>(k), <span class="at">length.out =</span> <span class="fu">length</span>(i)))</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  fold</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>cv_data <span class="ot">&lt;-</span> trial[, <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"arm"</span>, <span class="st">"age"</span>, <span class="st">"sbp_0"</span>, <span class="st">"sbp_12"</span>)]</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1651</span>)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>fold <span class="ot">&lt;-</span> <span class="fu">make_folds</span>(cv_data<span class="sc">$</span>arm)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(<span class="fu">is.na</span>(cv_data<span class="sc">$</span>sbp_0)) <span class="sc">==</span> <span class="dv">3</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>cv_predict <span class="ot">&lt;-</span> <span class="cf">function</span>(data, fold) {</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(data<span class="sc">$</span>id), <span class="fu">length</span>(fold) <span class="sc">==</span> <span class="fu">nrow</span>(data),</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>            <span class="sc">!</span><span class="fu">anyNA</span>(fold), <span class="fu">length</span>(<span class="fu">unique</span>(fold)) <span class="sc">&gt;=</span> <span class="dv">2</span>L)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  pred <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA_real_</span>, <span class="fu">nrow</span>(data))</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  seen <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="fu">nrow</span>(data))</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">sort</span>(<span class="fu">unique</span>(fold))) {</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>    test <span class="ot">&lt;-</span> fold <span class="sc">==</span> k</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>    train <span class="ot">&lt;-</span> data[<span class="sc">!</span>test, ]; assess <span class="ot">&lt;-</span> data[test, ]</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">any</span>(train<span class="sc">$</span>id <span class="sc">%in%</span> assess<span class="sc">$</span>id))</span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>    m <span class="ot">&lt;-</span> <span class="fu">mean</span>(train<span class="sc">$</span>sbp_0, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.finite</span>(m)) <span class="fu">stop</span>(<span class="st">"training baseline entirely missing"</span>)</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>    train<span class="sc">$</span>sbp_0[<span class="fu">is.na</span>(train<span class="sc">$</span>sbp_0)] <span class="ot">&lt;-</span> m</span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>    assess<span class="sc">$</span>sbp_0[<span class="fu">is.na</span>(assess<span class="sc">$</span>sbp_0)] <span class="ot">&lt;-</span> m</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>    fold_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(sbp_12 <span class="sc">~</span> sbp_0 <span class="sc">+</span> age <span class="sc">+</span> arm,</span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>                   <span class="at">data =</span> train, <span class="at">na.action =</span> na.fail)</span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>    pred[test] <span class="ot">&lt;-</span> <span class="fu">predict</span>(fold_fit, <span class="at">newdata =</span> assess)</span>
+<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>    seen[test] <span class="ot">&lt;-</span> seen[test] <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(seen <span class="sc">==</span> <span class="dv">1</span>L), <span class="fu">all</span>(<span class="fu">is.finite</span>(pred)))</span>
+<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>  pred</span>
+<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>held_out <span class="ot">&lt;-</span> <span class="fu">cv_predict</span>(cv_data, fold)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>benchmark <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA_real_</span>, <span class="fu">nrow</span>(cv_data))</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">sort</span>(<span class="fu">unique</span>(fold)))</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  benchmark[fold <span class="sc">==</span> k] <span class="ot">&lt;-</span> <span class="fu">mean</span>(cv_data<span class="sc">$</span>sbp_12[fold <span class="sc">!=</span> k])</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(observed, predicted) {</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">length</span>(observed) <span class="sc">&gt;</span> <span class="dv">0</span>L, <span class="fu">length</span>(observed) <span class="sc">==</span> <span class="fu">length</span>(predicted),</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>            <span class="fu">all</span>(<span class="fu">is.finite</span>(observed)), <span class="fu">all</span>(<span class="fu">is.finite</span>(predicted)))</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>(<span class="fu">mean</span>((observed <span class="sc">-</span> predicted)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">model =</span> <span class="fu">rmse</span>(cv_data<span class="sc">$</span>sbp_12, held_out),</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">benchmark =</span> <span class="fu">rmse</span>(cv_data<span class="sc">$</span>sbp_12, benchmark))</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>scores</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    model benchmark
+ 6.832214 13.210881 </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>leaky <span class="ot">&lt;-</span> cv_data</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>leaky<span class="sc">$</span>sbp_0[<span class="fu">is.na</span>(leaky<span class="sc">$</span>sbp_0)] <span class="ot">&lt;-</span> <span class="fu">mean</span>(leaky<span class="sc">$</span>sbp_0, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">valid =</span> scores[[<span class="st">"model"</span>]],</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">leaky =</span> <span class="fu">rmse</span>(cv_data<span class="sc">$</span>sbp_12, <span class="fu">cv_predict</span>(leaky, fold)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   valid    leaky
+6.832214 6.827172 </code></pre>
+</div>
+</div>
+<p>Global imputation lets assessment covariates influence the learned rule. Explain the leak from the information flow, regardless of which RMSE is smaller. The valid workflow estimates the replacement using training rows and applies the same replacement to missing training and assessment predictors.</p>
+<section id="optional-split-sensitivity" class="level2">
+<h2 class="anchored" data-anchor-id="optional-split-sensitivity">Optional split sensitivity</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>repeat_scores <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="dv">1661</span><span class="sc">:</span><span class="dv">1670</span>, <span class="cf">function</span>(seed) {</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rmse</span>(cv_data<span class="sc">$</span>sbp_12, <span class="fu">cv_predict</span>(cv_data, <span class="fu">make_folds</span>(cv_data<span class="sc">$</span>arm)))</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(repeat_scores)))</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(repeat_scores)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 6.829283 7.334315</code></pre>
+</div>
+</div>
+<p>These runs describe sensitivity to fold assignment on the same sample. Their spread is not a sampling confidence interval.</p>
 
 
 </section>
