@@ -1,0 +1,42 @@
+---
+title: "The Reproducible Analysis Workflow"
+subtitle: "BIOS 6301 · Course reference"
+format:
+  html:
+    toc: false
+    css: workflow-reference.css
+    page-layout: full
+---
+
+Choose an analysis for the question. Keep the evidence needed to check each step.
+
+| Step | Ask | Familiar tools | Essential check |
+|---|---|---|---|
+| **1. Define** | What outcome, comparison, population, and unit? | Extract the PI's request | Confirm scope, units, time window, and target |
+| **2. Organize** | Where are the inputs, code, and report? | Project, Git, file manifest, `tools::md5sum()` (0–2) | Record provenance and file version; dictionary if available |
+| **3. Import and inspect** | Are the types, IDs, units, and missing values right? | `read.csv()`, `read_csv()`, `str()`, `is.na()` (3–5) | Define row unit and table keys; check absent visits, dates, counts, and missing codes |
+| **4. Prepare** | Which rows and columns belong in the analysis? | Subsetting, `mutate()`, joins, pivots, factors (4, 6–7) | Check join cardinality; compare rows/people before and after filters; log exclusions |
+| **5. Explore** | What patterns and unusual records need attention? | `summary()`, grouped summaries, `plot()`, ggplot2 (8) | Label units, inspect distributions, preserve IDs |
+| **6. Fit and inspect** | What did the model use and estimate? | `lm()`, `coef()`, `confint()`, `predict()`, residuals (16) | Check sample, formula, reference levels, and prediction scale |
+| **7. Evaluate** | What evidence supports the claim? | Simulation, bootstrap, permutation, CV (14–16) | Match the method and unit to the question; prevent leakage |
+| **8. Communicate** | Can another analyst interpret and rerun it? | Tables, figures, rendered report, `saveRDS()`, `sessionInfo()` | Clean-session rerun, read-back check, limitations, README |
+
+**Throughout:** use functions and iteration for repeated work (11, 13), debug and
+check intermediate results (12), review and disclose AI assistance (9), and track
+changes with Git (2). Python (10) can implement the same workflow when appropriate.
+
+## Match the computation to the question
+
+| Method | Purpose | Check |
+|---|---|---|
+| **Simulation** | Study a method under known truth | Data-generating assumptions, seeds, failures, Monte Carlo error |
+| **Bootstrap** | Estimate sampling uncertainty | Resampling unit, estimator, interval method, stability |
+| **Permutation** | Assess evidence under a specified null | Permitted assignments and the null hypothesis |
+| **Cross-validation** | Assess prediction on held-out observations | Training-only fitting/preprocessing, appropriate splits, benchmark |
+
+An analysis need not use every method. Diagnostic plots and held-out prediction
+answer different questions. A reproducible result still needs a justified analysis.
+
+**Handoff:** inputs and provenance; code and revision; seeds; analysis sample and
+rules; outputs and checks; interpretation and limitations; environment and rerun
+instructions; AI-use disclosure. Use this outline to plan your final project.

@@ -1,34 +1,36 @@
 ---
-title: "Session 16 · Models, validation, and course review"
+title: "Session 16 · Regression, Cross-Validation, and Course Summary"
 ---
 
-## The statistical computing sequence
+This session has two parts:
 
-| Session | Focus |
-|---|---|
-| 14 | Known-truth simulation: design, performance, failures, and Monte Carlo uncertainty |
-| 15 | Bootstrap, permutation, and resampling design |
-| 16 | Models, cross-validation, broader tools, course recap, and handoff |
+1. **Regression and cross-validation:** use the same 80 complete synthetic
+   participants to fit and interpret a linear regression, diagnose the fit,
+   make predictions, and evaluate held-out prediction error.
+2. **Course summary:** work through the same study from a PI's request to a
+   reproducible answer, with executed code, revealed results, plots, discussion
+   prompts, and links to the earlier sessions behind each step.
 
 ## Outline and applied practice
 
-1. **Define and fit the analysis** — Specify the model sbp_12 ~ sbp_0 + age + arm. Define complete cases using those model variables, retain excluded IDs, and set Control as the reference. Fit with na.fail, extract an estimate/interval table, and check the analysis count. Inspect the supplied model-matrix check.
-2. **Predict and diagnose** — Construct new_people with baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Create an ID-linked diagnostic table and inspect residual and influence plots.
-3. **Construct checked folds** — Return to all 80 participants in trial, including the three missing baseline values. Use the supplied make_folds() to create five folds stratified by arm. Check unique IDs, fold counts, and disjoint training/assessment IDs. Trace one split before repeating it.
-4. **Predict held-out participants** — Complete cv_predict(data, fold) using the scaffold. Within each fold, estimate baseline imputation from training rows only, fit the regression, and predict assessment rows. Preserve one finite prediction per participant. Compare pooled RMSE with a training-mean benchmark using identical folds.
-5. **Audit leakage and validation design** — Compare with deliberately global imputation using the same folds. Explain the information leak regardless of the direction of the RMSE difference. State how splits change for repeated visits, a new clinic, or future observations. Repeated-fold sensitivity is an optional extension.
-6. **Prepare a reproducible handoff** — Save the coefficient table, ID-linked held-out predictions and folds, RMSE comparison, analysis bundle, and sessionInfo. Verify the saved bundle can be read back. Document the separate complete-case model and imputed prediction workflow, seeds, inputs, and entry point.
-
-## Course recap
-
-Use the Sessions 0–16 course map to connect data preparation, reliable code,
-statistical evidence, and reproducible reporting. Complete the workflow audit
-and explain how earlier skills support this analysis. Broader numerical tools
-remain a brief overview with optional practice.
+1. **Prepare and explore** — State the comparison and prediction questions. Run the supplied import and ID-based join. Explain the checks, confirm 80 complete participants, and produce a group summary and a labeled plot.
+2. **Fit and inspect** — Fit `sbp_12 ~ sbp_0 + age + arm` with Control as the reference and `na.fail`. Inspect the design matrix, extract estimates and confidence intervals, and explain the coefficient table and fit summary. Verify the fitted sample and `X %*% coef(fit)`, then interpret the treatment coefficient in mmHg.
+3. **Predict and diagnose** — Predict for baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Inspect residual, Q–Q, and influence plots, check prediction inputs, and retain IDs in a diagnostic table.
+4. **Validate predictions** — Use the supplied fold helper on the same 80 participants. Trace one split, complete the CV function, and check disjoint IDs, finite predictions, and one assessment per participant. Compare pooled RMSE with a training-mean benchmark on identical folds.
+5. **Review the workflow** — Follow the same two input files through executed checks, an ID join, reshaping, group summaries, plots, an adjusted estimate, bootstrap uncertainty, CV error, and a written answer to the PI. Predict outputs before revealing them and identify the earlier session behind each calculation. Use the separate messy-data examples to discuss missing visits, dates, counts, and join failures.
+6. **Prepare a reproducible handoff** — Save coefficients, ID-linked held-out predictions and folds, RMSE, an analysis bundle, and session information. Read the bundle back. Document inputs, code revision, seeds, the 80-person sample, and rerun instructions.
 
 ## Materials
 
 - [Lecture slides](slides.qmd)
 - [Guided lab](lab.qmd)
+- One-page workflow reference: [HTML](workflow-reference.qmd) or [printable PDF](workflow-reference.pdf)
 - Starter: [Quarto](starter/practical-lab.qmd) or [R Markdown](starter/practical-lab.Rmd)
-- [Optional supplements: binary prediction, numerical methods, and structured text](supplement.qmd)
+- Data: [participants.csv](starter/data/participants.csv) and [followup.csv](starter/data/followup.csv)
+- [Optional supplements](supplement.qmd)
+
+## Optional follow-up
+
+Missing-data preprocessing and leakage, repeated folds, binary prediction,
+numerical methods, and structured text are extensions outside the required lab.
+Use the workflow reference to plan your final project and document checks.

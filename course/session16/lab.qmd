@@ -1,33 +1,41 @@
 ---
 title: "Session 16 guided lab"
-subtitle: "Models, validation, and course review"
+subtitle: "Regression, Cross-Validation, and Course Summary"
 ---
 
-Work in **BIOS6301-mywork.Rproj**. Copy the starter from the separate course clone
-into `work/session16/`: [Quarto](starter/practical-lab.qmd) or [R Markdown](starter/practical-lab.Rmd).
-All inputs are synthetic.
+Work in **BIOS6301-mywork.Rproj**. Copy [practical-lab.qmd](starter/practical-lab.qmd)
+or [practical-lab.Rmd](starter/practical-lab.Rmd) into `work/session16/`.
+Copy the supplied `starter/data/` folder into `work/session16/data/` too.
+The inputs are [participants.csv](starter/data/participants.csv) and
+[followup.csv](starter/data/followup.csv), both synthetic.
+Keep the data paths relative to the copied report. Knit/Render the report to execute it.
 
 ## Tasks following the lecture
 
-1. **Define and fit the analysis** — Specify the model sbp_12 ~ sbp_0 + age + arm. Define complete cases using those model variables, retain excluded IDs, and set Control as the reference. Fit with na.fail, extract an estimate/interval table, and check the analysis count. Inspect the supplied model-matrix check.
-2. **Predict and diagnose** — Construct new_people with baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Create an ID-linked diagnostic table and inspect residual and influence plots.
-3. **Construct checked folds** — Return to all 80 participants in trial, including the three missing baseline values. Use the supplied make_folds() to create five folds stratified by arm. Check unique IDs, fold counts, and disjoint training/assessment IDs. Trace one split before repeating it.
-4. **Predict held-out participants** — Complete cv_predict(data, fold) using the scaffold. Within each fold, estimate baseline imputation from training rows only, fit the regression, and predict assessment rows. Preserve one finite prediction per participant. Compare pooled RMSE with a training-mean benchmark using identical folds.
-5. **Audit leakage and validation design** — Compare with deliberately global imputation using the same folds. Explain the information leak regardless of the direction of the RMSE difference. State how splits change for repeated visits, a new clinic, or future observations. Repeated-fold sensitivity is an optional extension.
-6. **Prepare a reproducible handoff** — Save the coefficient table, ID-linked held-out predictions and folds, RMSE comparison, analysis bundle, and sessionInfo. Verify the saved bundle can be read back. Document the separate complete-case model and imputed prediction workflow, seeds, inputs, and entry point.
+Tasks 1–4 accompany **Part 1: Regression and cross-validation**.
+Tasks 5–6 accompany **Part 2: Course summary**.
 
-## Course recap
-
-Use the Sessions 0–16 course map to connect data preparation, reliable code,
-statistical evidence, and reproducible reporting. Complete the workflow audit
-and explain how earlier skills support this analysis. Broader numerical tools
-remain a brief overview with optional practice.
+1. **Prepare and explore** — State the comparison and prediction questions. Run the supplied import and ID-based join. Explain the checks, confirm 80 complete participants, and produce a group summary and a labeled plot.
+2. **Fit and inspect** — Fit `sbp_12 ~ sbp_0 + age + arm` with Control as the reference and `na.fail`. Inspect the design matrix, extract estimates and confidence intervals, and explain the coefficient table and fit summary. Verify the fitted sample and `X %*% coef(fit)`, then interpret the treatment coefficient in mmHg.
+3. **Predict and diagnose** — Predict for baseline SBP 140 and 155, ages 55 and 65, and Control and Treatment respectively. Compare mean-response confidence intervals with individual prediction intervals. Inspect residual, Q–Q, and influence plots, check prediction inputs, and retain IDs in a diagnostic table.
+4. **Validate predictions** — Use the supplied fold helper on the same 80 participants. Trace one split, complete the CV function, and check disjoint IDs, finite predictions, and one assessment per participant. Compare pooled RMSE with a training-mean benchmark on identical folds.
+5. **Review the workflow** — Follow the same two input files through executed checks, an ID join, reshaping, group summaries, plots, an adjusted estimate, bootstrap uncertainty, CV error, and a written answer to the PI. Predict outputs before revealing them and identify the earlier session behind each calculation. Use the separate messy-data examples to discuss missing visits, dates, counts, and join failures.
+6. **Prepare a reproducible handoff** — Save coefficients, ID-linked held-out predictions and folds, RMSE, an analysis bundle, and session information. Read the bundle back. Document inputs, code revision, seeds, the 80-person sample, and rerun instructions.
 
 ## In-class route and follow-up
 
-Trace one model and one training/assessment split together. Complete the scaffolded CV loop and checks in class. Finish the leakage explanation and reproducible handoff afterward. Binary prediction, numerical methods, and text parsing are optional and are not required for this core lab.
+The starter supplies data preparation and fold creation. Explain these checks,
+then concentrate your coding on model methods, prediction, and the CV scaffold.
+Complete the workflow audit and begin the handoff in class. Finish the saved
+bundle and README afterward if needed.
+
+Use the [one-page workflow reference](workflow-reference.qmd) throughout,
+or keep the [printable PDF](workflow-reference.pdf) beside your code.
+The [optional supplement](supplement.qmd) contains missing-data preprocessing
+and leakage practice. No imputation is required in the core lab.
 
 ## Exit evidence
 
-Submit the source and rendered report with results, checks, interpretation, and
-an AI-use disclosure. Identify the analysis sample or resampling unit for each result.
+Submit the source and rendered report with checked outputs, interpretation,
+limitations, and an AI-use disclosure. Report the analysis sample and explain
+which question each computation answers.

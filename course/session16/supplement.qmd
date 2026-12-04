@@ -297,3 +297,98 @@ same participant-visit may be legitimate; determine whether a specimen ID is als
 - Date strings need date parsing and calendar validation, already introduced earlier.
 
 Use a documented grammar for structured text. Keep uncertain records visible.
+
+# Optional validation with missing predictors
+
+This extension uses the synthetic `trial` from this supplement's setup, where
+three baseline values are missing. Its complete-case coefficient analysis has
+77 participants. Prediction uses all 80 with a training-only imputation rule.
+This is separate from the complete-data core lab. Mean imputation illustrates
+information flow, not a general recommendation for missing-data analysis.
+
+```{r}
+make_folds <- function(arm, k = 5L) {
+  stopifnot(!anyNA(arm), length(k) == 1L, k >= 2L,
+            k == as.integer(k), all(table(arm) >= k))
+  fold <- integer(length(arm))
+  for (i in split(seq_along(arm), arm))
+    fold[i] <- sample(rep(seq_len(k), length.out = length(i)))
+  fold
+}
+```
+
+
+```{r}
+cv_data <- trial[, c("id", "arm", "age", "sbp_0", "sbp_12")]
+set.seed(1651)
+fold <- make_folds(cv_data$arm)
+stopifnot(sum(is.na(cv_data$sbp_0)) == 3L)
+```
+
+
+```{r}
+cv_predict <- function(data, fold) {
+  stopifnot(!anyDuplicated(data$id), length(fold) == nrow(data),
+            !anyNA(fold), length(unique(fold)) >= 2L)
+  pred <- rep(NA_real_, nrow(data))
+  seen <- integer(nrow(data))
+  for (k in sort(unique(fold))) {
+    test <- fold == k
+    train <- data[!test, ]; assess <- data[test, ]
+    stopifnot(!any(train$id %in% assess$id))
+    m <- mean(train$sbp_0, na.rm = TRUE)
+    if (!is.finite(m)) stop("training baseline entirely missing")
+    train$sbp_0[is.na(train$sbp_0)] <- m
+    assess$sbp_0[is.na(assess$sbp_0)] <- m
+    fold_fit <- lm(sbp_12 ~ sbp_0 + age + arm,
+                   data = train, na.action = na.fail)
+    pred[test] <- predict(fold_fit, newdata = assess)
+    seen[test] <- seen[test] + 1L
+  }
+  stopifnot(all(seen == 1L), all(is.finite(pred)))
+  pred
+}
+```
+
+
+```{r}
+held_out <- cv_predict(cv_data, fold)
+benchmark <- rep(NA_real_, nrow(cv_data))
+for (k in sort(unique(fold)))
+  benchmark[fold == k] <- mean(cv_data$sbp_12[fold != k])
+rmse <- function(observed, predicted) {
+  stopifnot(length(observed) > 0L, length(observed) == length(predicted),
+            all(is.finite(observed)), all(is.finite(predicted)))
+  sqrt(mean((observed - predicted)^2))
+}
+scores <- c(model = rmse(cv_data$sbp_12, held_out),
+            benchmark = rmse(cv_data$sbp_12, benchmark))
+scores
+```
+
+
+```{r}
+leaky <- cv_data
+leaky$sbp_0[is.na(leaky$sbp_0)] <- mean(leaky$sbp_0, na.rm = TRUE)
+c(valid = scores[["model"]],
+  leaky = rmse(cv_data$sbp_12, cv_predict(leaky, fold)))
+```
+
+Global imputation lets assessment covariates influence the learned rule.
+Explain the leak from the information flow, regardless of which RMSE is smaller.
+The valid workflow estimates the replacement using training rows and applies
+the same replacement to missing training and assessment predictors.
+
+## Optional split sensitivity
+
+```{r}
+repeat_scores <- vapply(1661:1670, function(seed) {
+  set.seed(seed)
+  rmse(cv_data$sbp_12, cv_predict(cv_data, make_folds(cv_data$arm)))
+}, numeric(1))
+stopifnot(all(is.finite(repeat_scores)))
+range(repeat_scores)
+```
+
+These runs describe sensitivity to fold assignment on the same sample.
+Their spread is not a sampling confidence interval.
