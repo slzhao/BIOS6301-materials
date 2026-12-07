@@ -29,6 +29,7 @@ execute:
 
 - Fit and inspect a regression model, interpret results, and make predictions.
 - Evaluate held-out predictions with cross-validation and a simple benchmark.
+- Choose and run simulation, bootstrap, or CV to match the question.
 - Review the course skills through a practical research workflow.
 - Prepare a reproducible analysis and report.
 
@@ -429,16 +430,55 @@ Good training fit is not a substitute for held-out evaluation.
 
 ## Cross-validation {.section-divider}
 
-## Prediction on new participants {.smaller}
+## Simulation, bootstrap, and cross-validation {.smaller}
 
-The coefficient table describes the fitted model. Its fitted values use the
-same observations that estimated the coefficients.
+| Method | What we repeat | Primary purpose in this course |
+|---|---|---|
+| **Simulation (14)** | Generate data under specified assumptions | Study a method's bias, coverage, power, or prediction performance when truth is known |
+| **Bootstrap (15)** | Sample observed participants with replacement and recompute an estimate | Approximate sampling variability, such as an estimate's SE or confidence interval |
+| **Cross-validation (16)** | Fit on training participants and predict held-out participants | Estimate prediction error on new observations under an appropriate split |
 
-For prediction, ask how well the procedure works for a **new participant**.
-Reserve that participant's outcome until after making the prediction.
+**Why:** simulation supplies a known truth; bootstrap approximates repeated samples;
+CV withholds outcomes from the fit that will predict them.
 
-Our core validation uses the same complete data and a prespecified formula.
-Imputation and model selection are optional extensions.
+Simulation can compare bootstrap and CV procedures. Repetition alone does not tell us which question a method answers.
+
+## Why use cross-validation for prediction? {.smaller}
+
+| What we calculate | What it tells us |
+|---|---|
+| Bootstrap spread of a treatment coefficient | How variable the adjusted comparison may be across samples |
+| Error in predictions made without the assessed participant | How accurately the fitting procedure predicts new participants |
+
+Training error reuses outcomes that helped fit the model, so it can be optimistic.
+CV gives each assessed participant a prediction from a model fitted without them.
+
+**Our reason for using CV:** the separation between fitting and assessment directly
+matches the prediction question and is easy to trace in code.
+
+Use time-ordered splits for future time periods. Random folds target new observations
+under comparable conditions; they do not guarantee performance in a new setting.
+
+## Can bootstrap evaluate prediction too? {.smaller}
+
+**Yes, with a procedure designed for prediction validation.**
+
+| Bootstrap use | How it addresses the target |
+|---|---|
+| Uncertainty in an estimate | Refit in each resample and summarize the estimates' variation |
+| Out-of-bag evaluation | Assess a bootstrap fit using observations absent from that resample |
+| Optimism correction | Estimate how much apparent performance overstates predictive performance and adjust it |
+
+An ordinary coefficient bootstrap interval does not estimate held-out RMSE.
+Specialized bootstrap validation can work well, particularly for some smaller-sample
+modeling problems. **Neither method is universally best.**
+
+CV is our main worked prediction example. Bootstrap validation details remain optional.
+
+::: {.source-credit}
+Further reading: [Efron & Tibshirani (1997)](https://doi.org/10.1080/01621459.1997.10474007);
+[Steyerberg et al. (2001)](https://doi.org/10.1016/S0895-4356(01)00341-9).
+:::
 
 ## Five-fold cross-validation in words {.smaller}
 
@@ -581,6 +621,167 @@ The benchmark predicts the training mean using the same folds.
 Nested CV separates selection and evaluation with inner and outer splits.
 Its implementation and the imputation/leakage comparison are optional.
 
+## Three methods: choose the question first {.smaller}
+
+The same regression can serve three different questions.
+
+| Question about our SBP study | Start with | What changes on each repetition? |
+|---|---|---|
+| If the true treatment coefficient were −7, would our estimator recover it? | **Simulation** | Generate new outcomes from a specified model |
+| How uncertain is the treatment coefficient estimated from these 80 people? | **Bootstrap** | Resample observed participants with replacement |
+| How accurately can we predict SBP for new, comparable people? | **Cross-validation** | Change who trains the model and who is held out |
+
+**Before coding:** name the target, the independent unit, and the result to save.
+The next three examples reuse `analysis` and the regression formula from Part 1.
+
+## Run simulation: recover a known coefficient {.smaller}
+
+Keep the 80 participants' predictors fixed; generate new outcomes with independent
+Normal errors (SD 7). This is a hypothetical model, not a claim about the real truth.
+
+```{r}
+#| results: hide
+set.seed(1614)
+compare_truth <- -7
+compare_sim <- replicate(1000, {
+  d <- analysis
+  d$sbp_12 <- with(d, 40 + .7 * sbp_0 + .1 * age +
+    compare_truth * (arm == "Treatment") + rnorm(nrow(d), sd = 7))
+  coef(lm(sbp_12 ~ sbp_0 + age + arm, data = d))[["armTreatment"]]
+})
+c(truth = compare_truth, average = mean(compare_sim),
+  bias = mean(compare_sim) - compare_truth)
+```
+
+::: {.fragment}
+```{r}
+#| echo: false
+stopifnot(length(compare_sim) == 1000L, all(is.finite(compare_sim)))
+knitr::kable(data.frame(Truth = compare_truth, Average = mean(compare_sim),
+  Bias = mean(compare_sim) - compare_truth), digits = 3)
+```
+Bias compares estimates with **known truth**. It is estimated with Monte Carlo error;
+change the generating assumptions to study other scenarios. [Session 14](../session14/slides.qmd)
+:::
+
+## Run bootstrap: quantify coefficient uncertainty {.smaller}
+
+Sample whole participants **within each arm**; preserve their predictors and outcome.
+Assume independent participants within arm. No new outcomes are generated.
+
+```{r}
+#| results: hide
+compare_boot_once <- function(d) {
+  rows <- split(seq_len(nrow(d)), d$arm)
+  draw <- unlist(lapply(rows, function(i)
+    i[sample.int(length(i), length(i), replace = TRUE)]))
+  coef(lm(sbp_12 ~ sbp_0 + age + arm,
+          data = d[draw, ], na.action = na.fail))[["armTreatment"]]
+}
+set.seed(1615)
+compare_boot <- replicate(1000, compare_boot_once(analysis))
+c(SE = sd(compare_boot), quantile(compare_boot, c(.025, .975)))
+```
+
+::: {.fragment}
+```{r}
+#| echo: false
+stopifnot(length(compare_boot) == 1000L, all(is.finite(compare_boot)))
+compare_ci <- quantile(compare_boot, c(.025, .975))
+knitr::kable(data.frame(SE = sd(compare_boot), Lower = compare_ci[1],
+  Upper = compare_ci[2]), digits = 2, row.names = FALSE)
+```
+Spread estimates the coefficient's SE; quantiles give a 95% percentile interval.
+This is not an interval for an individual SBP prediction. [Session 15](../session15/slides.qmd)
+:::
+
+## Run CV: score held-out predictions {.smaller}
+
+Use the checked helpers above: `make_folds()` assigns participants;
+`cv_predict()` refits in each training set and predicts its held-out fold.
+
+```{r}
+#| results: hide
+set.seed(1651)
+compare_fold <- make_folds(analysis$arm, k = 5L)
+compare_pred <- cv_predict(analysis, compare_fold)
+compare_cv <- rmse(analysis$sbp_12, compare_pred)
+compare_cv
+```
+
+::: {.fragment}
+```{r}
+#| echo: false
+stopifnot(identical(compare_fold, fold),
+  isTRUE(all.equal(compare_pred, held_out)))
+knitr::kable(data.frame(Participants = nrow(analysis),
+  Training_per_fit = sum(compare_fold != 1),
+  Held_out_per_fit = sum(compare_fold == 1), RMSE = compare_cv), digits = 2)
+```
+
+Five fits produce 80 held-out predictions. Every outcome is scored once against
+a model trained without that participant. RMSE measures prediction error in mmHg.
+:::
+
+This estimates performance for new, comparable participants when fitting on 64 people;
+it is not a confidence interval for the treatment coefficient.
+
+## Read the outputs: three different answers {.smaller}
+
+```{r}
+#| echo: false
+knitr::kable(data.frame(
+  Method = c("Simulation", "Bootstrap", "Cross-validation"),
+  Saved = c("1,000 coefficient estimates", "1,000 coefficient estimates",
+            "80 held-out predictions"),
+  Result = c(sprintf("Bias = %.3f mmHg", mean(compare_sim) - compare_truth),
+    sprintf("95%% CI: %.2f to %.2f mmHg", compare_ci[1], compare_ci[2]),
+    sprintf("RMSE = %.2f mmHg", compare_cv)),
+  Meaning = c("Recovery of known truth under our scenario",
+    "Uncertainty in the observed adjusted comparison",
+    "Prediction error on held-out participants")))
+```
+
+- **1,000 repetitions** improve Monte Carlo precision; they do not create 1,000 independent participants.
+- **Five folds** define training/assessment roles; their scores are not five independent experiments.
+- Bootstrap SE and CV RMSE can both use mmHg, but measure different things. Do not rank the methods by which number is smaller.
+
+Simulation can evaluate a bootstrap or CV procedure. Bootstrap can also assess
+prediction with a dedicated validation procedure; the coefficient CI above does not.
+
+## Which method would you use? {.smaller}
+
+Choose a method **and say what the code should save** before revealing each answer.
+
+**A.** “Would the treatment estimator still behave well with more outcome noise?”
+
+::: {.fragment}
+**Simulation:** change the error SD, regenerate outcomes, refit, and save coefficients.
+Compare bias with known truth across scenarios.
+:::
+
+**B.** “How much might our adjusted treatment estimate vary across samples?”
+
+::: {.fragment}
+**Bootstrap:** resample whole participants within arm, refit, and save coefficients.
+Report their SE or an appropriate confidence interval.
+:::
+
+**C.** “How accurate will predictions be for patients arriving next year?”
+
+::: {.fragment}
+**Time-ordered validation:** train on earlier data and assess later data; save held-out
+predictions and errors. Our random five-fold split does not reproduce this time shift.
+:::
+
+**D.** “Can I claim good prediction because the treatment CI is narrow?”
+
+::: {.fragment}
+**No.** Evaluate held-out prediction error with CV or another appropriate validation
+procedure. Precision of one coefficient does not establish predictive accuracy.
+:::
+
+
 # Part 2 · Course summary {.section-divider}
 
 
@@ -603,8 +804,8 @@ Its implementation and the imputation/leakage comparison are optional.
 
 <div class="analysis-route">
 <div><b>1. Question</b><span>Two questions from the PI</span></div>
-<div><b>2. Inputs</b><span>Two CSVs and a manifest</span></div>
-<div><b>3. Checks</b><span>Table keys and quality log</span></div>
+<div><b>2. Inputs</b><span>Project records, storage, and manifest</span></div>
+<div><b>3. Check and derive</b><span>Keys, formats, and new variables</span></div>
 <div><b>4. Preparation</b><span>One row per participant</span></div>
 <div><b>5. Exploration</b><span>Group summary and plot</span></div>
 <div><b>6. Model</b><span>Adjusted comparison</span></div>
@@ -648,6 +849,104 @@ The session links identify the earlier code patterns we adapt to this study.
 
 **Clarify with the PI:** assignment design, eligibility, visit window, and missing-data policy.
 These synthetic data illustrate computation. Causal interpretation needs suitable design and assumptions.
+
+## 2. Reuse the habits from Sessions 0–2 {.smaller .recap}
+
+::: {.course-link}
+[Session 0: setup](../session00/index.qmd) · [Session 1: reports](../session01/slides.qmd) · [Session 2: Git](../session02/slides.qmd)
+:::
+
+| Earlier session | What we do in this analysis |
+|---|---|
+| **0: Setup and orientation** | Open the project. Use the Console to try code and the source editor to save it |
+| **1: Reproducible documents** | Keep code, results, and interpretation in `.qmd` or `.Rmd`. Render/Knit from a clean session |
+| **2: Git and GitHub** | Review the diff, commit a meaningful checkpoint, then push the reviewed version |
+
+Relative paths connect the saved report to its inputs. Rendered HTML is the result of running that source.
+
+::: {.question}
+**Discuss:** you corrected a value only in the Console. Will a colleague get that correction by rendering your report?
+:::
+
+::: {.fragment}
+Only if the saved source includes the correction. Record the rule and reason in code before rendering and committing.
+:::
+
+## 2. Save the request, design, and metadata {.smaller .recap}
+
+::: {.course-link}
+[Session 2: project records and Git](../session02/slides.qmd) · [Session 5: input documentation](../session05/slides.qmd)
+:::
+
+| Save with the project | What we need to recover later |
+|---|---|
+| PI's email request and attachments | Original question, sender/date, requested deliverables, and later clarifications |
+| Study design or protocol file | Design version, eligibility, visits, outcome definitions, and agreed analysis plan |
+| Metadata and delivery note | File version, table/variable meanings, units, IDs, missing codes, expected rows and columns |
+
+Keep dated originals, for example an email export or PDF and the received design file.
+Save revised versions without overwriting the record of what the PI originally sent.
+
+Original correspondence and documents may be sensitive. Keep those in approved private storage.
+Put a safe summary of decisions and file locations in the project's README or `docs/`.
+
+## 2. Choose where each file belongs {.smaller .recap}
+
+::: {.course-link}
+[Session 2: what belongs in Git](../session02/slides.qmd)
+:::
+
+| File group | Storage arrangement for a research project |
+|---|---|
+| Code and safe documentation | Project folder, tracked in Git |
+| Small working data files | Project subfolder such as `data-local/`, excluded with `.gitignore`, if local storage is permitted |
+| Large data files | Separate approved data folder, often institutional OneDrive where permitted for that data |
+| Sensitive email, design files, or metadata | Approved restricted folder, such as `private-docs/` if permitted locally, excluded from Git |
+
+Keep raw inputs unchanged. Give collaborators the data version, file manifest, and
+access instructions. Store machine-specific data paths in an ignored local configuration.
+
+**Size and sensitivity are separate decisions:** a small sensitive file still needs
+approved storage and restricted access. Personal cloud accounts are not the default.
+
+## 2. Check what Git will actually track {.smaller .recap}
+
+::: {.course-link}
+[Session 2: .gitignore and review](../session02/slides.qmd) · [Git documentation](https://git-scm.com/docs/gitignore.html)
+:::
+
+:::: {.columns}
+::: {.column width="45%"}
+Example project `.gitignore`:
+
+```text
+/data-local/
+/private-docs/
+/output-private/
+/config-local.R
+.Rhistory
+.RData
+```
+:::
+::: {.column width="55%"}
+Before adding or committing files:
+
+```bash
+git check-ignore -v data-local/visits.csv
+git status --short
+git diff --cached --name-only
+```
+
+Confirm the intended files are ignored and review every staged path.
+Commit `.gitignore` itself with the source code.
+:::
+::::
+
+`.gitignore` controls untracked files; it does not encrypt data, restrict access,
+or remove a file already tracked or present in history.
+
+Treat model objects, plots, and rendered reports as potentially sensitive too.
+If sensitive data were committed, stop pushing and follow the institution's response process.
 
 ## 2. Import the two received files {.smaller .recap}
 
@@ -712,6 +1011,35 @@ If available, use a **data dictionary** for units, allowed values, missing codes
 
 **Discuss:** if an MD5 changes, what must we review? A matching checksum establishes byte identity, not data quality.
 
+## 3. Compare dimensions with the delivery note {.smaller .recap}
+
+::: {.course-link}
+[Sessions 3–4: objects and dimensions](../session04/slides.qmd) · [Session 5: import checks](../session05/slides.qmd)
+:::
+
+Example agreed expectations: **80 rows × 4 columns** in the baseline file,
+and **80 × 2** in follow-up. These row counts exclude the header.
+
+```{r}
+#| results: hide
+shape_check <- data.frame(
+  file = c("participants", "followup"),
+  expected_rows = c(80L, 80L), read_rows = c(nrow(baseline), nrow(week12)),
+  expected_cols = c(4L, 2L), read_cols = c(ncol(baseline), ncol(week12)))
+stopifnot(all(shape_check$expected_rows == shape_check$read_rows),
+          all(shape_check$expected_cols == shape_check$read_cols))
+```
+
+::: {.fragment}
+```{r}
+#| echo: false
+knitr::kable(shape_check, col.names = c("File", "Expected rows", "Read rows", "Expected cols", "Read cols"))
+```
+
+Use the provider's expected counts. If they differ, inspect the delimiter, sheet,
+skipped records, and footer rows. Then verify column names, types, and IDs.
+:::
+
 ## 3. Inspect rows, IDs, and missing values {.smaller .recap}
 
 ::: {.course-link}
@@ -724,7 +1052,7 @@ If available, use a **data dictionary** for units, allowed values, missing codes
 #| results: hide
 #| fig-show: hide
 inventory <- function(x) {
-  data.frame(rows = nrow(x),
+  data.frame(rows = nrow(x), columns = ncol(x),
     people = n_distinct(x$id),
     missing_ID = sum(is.na(x$id)),
     duplicate_ID = anyDuplicated(x$id),
@@ -791,6 +1119,93 @@ knitr::kable(value_checks)
 These checks find no flagged values. Still confirm units and plausible ranges for the study.
 Keep IDs as text when leading zeros matter. Record uncertain values and decisions in an issue log.
 
+:::
+
+## 3. Create variables with explicit meanings {.smaller .recap}
+
+::: {.course-link}
+[Session 3: vectors and arithmetic](../session03/slides.qmd) · [Session 4: factors](../session04/slides.qmd) · [Session 6: mutate()](../session06/slides.qmd)
+:::
+
+::: {.question}
+**Predict:** for age 56, what are age in decades and age minus 60?
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| results: hide
+baseline_derived <- baseline |>
+  mutate(
+    age_decades = age / 10,
+    age_from_60 = age - 60,
+    arm = factor(arm,
+      levels = c("Control", "Treatment")))
+baseline_derived |>
+  select(id, age, age_decades,
+         age_from_60) |>
+  slice_head(n = 3)
+```
+:::
+::: {.column width="50%"}
+::: {.fragment data-fragment-index="0"}
+```{r}
+#| echo: false
+knitr::kable(head(baseline_derived[, c("id", "age", "age_decades", "age_from_60")], 3),
+  digits = 1, col.names = c("ID", "Age", "Decades", "Age - 60"))
+knitr::kable(data.frame(reference = levels(baseline_derived$arm)[1]))
+stopifnot(identical(baseline_derived$id, baseline$id),
+  isTRUE(all.equal(baseline_derived$age_decades * 10, as.numeric(baseline$age))),
+  all(baseline_derived$age_from_60 + 60 == baseline$age))
+```
+:::
+:::
+::::
+
+::: {.fragment data-fragment-index="0"}
+Keep the raw age. Name each derived variable's units and reference point.
+These illustrate derivation; our main model continues to use age in years.
+:::
+
+## 3. Use a pattern to check identifiers {.smaller .recap}
+
+::: {.course-link}
+[Session 7: text matching](../session07/slides.qmd) · Regex extension: match a format
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| results: hide
+# P followed by exactly three digits
+pattern <- "^P[0-9]{3}$"
+id_ok <- !is.na(baseline$id) &
+  stringr::str_detect(baseline$id, pattern)
+table(id_ok)
+# Separate examples of malformed IDs
+examples <- c("P001", "P01", "P001x", "p001")
+data.frame(id = examples,
+  matches = stringr::str_detect(
+    examples, pattern))
+```
+:::
+::: {.column width="50%"}
+::: {.fragment data-fragment-index="0"}
+```{r}
+#| echo: false
+knitr::kable(data.frame(passed = sum(id_ok), flagged = sum(!id_ok)))
+knitr::kable(data.frame(id = examples, matches = stringr::str_detect(examples, pattern)))
+stopifnot(all(id_ok), identical(stringr::str_detect(examples, pattern),
+  c(TRUE, FALSE, FALSE, FALSE)))
+```
+:::
+:::
+::::
+
+::: {.fragment data-fragment-index="0"}
+`^` starts the string, `[0-9]{3}` requires three digits, and `$` ends it.
+Base R's `grepl(pattern, x)` also tests a pattern. Use `fixed()` for literal text in stringr.
+Check the documented ID format; a matching pattern does not establish identity or uniqueness.
 :::
 
 ## 4. Join by ID and account for every person {.smaller .recap}
@@ -982,12 +1397,14 @@ Here all 80 participants have complete model variables, so none are excluded.
 ```{r}
 #| results: hide
 #| fig-show: hide
+recap_data <- recap_data |>
+  mutate(change = sbp_12 - sbp_0)
 group_summary <- recap_data |>
   group_by(arm) |>
   summarise(n = n(),
     baseline = mean(sbp_0),
     week12 = mean(sbp_12),
-    change = mean(sbp_12 - sbp_0),
+    change = mean(change),
     .groups = "drop")
 group_summary
 ```
@@ -1005,11 +1422,115 @@ knitr::kable(group_summary, digits = 1,
 
 ::: {.fragment data-fragment-index="0"}
 
-All SBP summaries are in **mmHg**. Change is week 12 minus baseline.
+All SBP summaries are in **mmHg**. We derive change after joining by ID.
+Negative change means SBP decreased. Outcome-derived variables are unavailable for baseline-only prediction.
 
 **Discuss:** what can these unadjusted means answer? What still requires the adjusted model?
 
 :::
+
+## 5. Use apply() across rows or columns {.smaller .recap}
+
+::: {.course-link}
+[Session 4: matrices](../session04/slides.qmd) · [Session 13: apply() and margins](../session13/slides.qmd)
+:::
+
+::: {.question}
+**Predict:** with 80 rows and 2 SBP columns, how many means does each margin return?
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| results: hide
+sbp_matrix <- as.matrix(
+  recap_data[c("sbp_0", "sbp_12")])
+column_means <- apply(sbp_matrix, 2, mean)
+person_means <- apply(sbp_matrix, 1, mean)
+column_means
+head(person_means, 3)
+```
+:::
+::: {.column width="50%"}
+::: {.fragment data-fragment-index="0"}
+```{r}
+#| echo: false
+knitr::kable(data.frame(measure = names(column_means), mean = unname(column_means)), digits = 1)
+knitr::kable(data.frame(id = head(recap_data$id, 3),
+  two_visit_mean = head(person_means, 3)), digits = 1)
+stopifnot(length(column_means) == 2L, length(person_means) == 80L,
+  isTRUE(all.equal(unname(column_means), unname(colMeans(sbp_matrix)))))
+```
+:::
+:::
+::::
+
+::: {.fragment data-fragment-index="0"}
+`MARGIN = 2`: one result per column. `MARGIN = 1`: one result per person.
+Use `colMeans()` / `rowMeans()` for this simple calculation.
+Select numeric columns first: including character IDs can coerce the whole matrix to text.
+:::
+
+## 5. Choose an apply-family output {.smaller .recap}
+
+::: {.course-link}
+[Session 11: function contracts](../session11/slides.qmd) · [Session 13: apply family](../session13/slides.qmd)
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| results: hide
+numeric_cols <- recap_data[
+  c("age", "sbp_0", "sbp_12")]
+ranges <- lapply(numeric_cols, range)
+means <- vapply(numeric_cols,
+                mean, numeric(1))
+arm_means <- tapply(recap_data$sbp_12,
+                     recap_data$arm, mean)
+means
+arm_means
+```
+:::
+::: {.column width="50%"}
+::: {.fragment data-fragment-index="0"}
+```{r}
+#| echo: false
+knitr::kable(data.frame(variable = names(means), mean = unname(means),
+  min = vapply(ranges, min, numeric(1)), max = vapply(ranges, max, numeric(1))),
+  digits = 1, row.names = FALSE)
+knitr::kable(data.frame(arm = names(arm_means), week12 = unname(arm_means)), digits = 1)
+stopifnot(is.list(ranges), all(lengths(ranges) == 2L), length(means) == 3L,
+  isTRUE(all.equal(as.numeric(arm_means), group_summary$week12)))
+```
+:::
+:::
+::::
+
+::: {.fragment data-fragment-index="0"}
+`lapply()` keeps a list. `vapply(..., numeric(1))` requires one numeric result per input.
+`tapply()` summarizes by group. `sapply()` guesses the output shape, so it can change when inputs change.
+These means use the complete data; decide how to handle missing values before reusing the code.
+:::
+
+## 5. Choose and check a figure {.smaller .recap}
+
+::: {.course-link}
+[Session 8: visualization](../session08/slides.qmd) · [Session 7: repeated-visit structure](../session07/slides.qmd)
+:::
+
+| Question | Useful starting plot | Check before interpreting |
+|---|---|---|
+| What is the distribution? | Histogram or density | Units, missing values, and sensitivity to bins or smoothing |
+| How do groups differ? | Boxplot with individual points | Group sizes and the same outcome scale |
+| How are two variables related? | Scatterplot | Overlap, unusual points, and meaningful axis ranges |
+| How do people change over visits? | Trajectories from a long table | Group lines by ID and put visits in the correct order |
+
+Label units and the sample size; state what missing observations the figure omits.
+Use consistent colors and shapes across plots, and trace surprising points to IDs.
+
+**Read the next figure:** what relationship is visible, what remains unadjusted,
+and which labels let a PI understand it without reading the code?
 
 ## 5. Plot the relationship we will model {.smaller .recap}
 
@@ -1150,6 +1671,23 @@ A small residual or a good-looking plot does not prove the model is adequate.
 
 :::
 
+## 6. FYI: the workflow extends beyond lm() {.smaller .recap}
+
+::: {.course-link}
+Beyond the core regression lesson · Function names link to their documentation
+:::
+
+| Outcome or structure | Model you may encounter | R entry point |
+|---|---|---|
+| Binary outcome | Logistic regression | [`glm(..., family = binomial())`](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html) |
+| Counts | Poisson; negative binomial for some overdispersed counts | [`glm(..., family = poisson())`](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html), [`MASS::glm.nb()`](https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/glm.nb.html) |
+| Repeated or clustered continuous outcomes | Linear mixed model | [`lme4::lmer()`](https://lme4.github.io/lme4/reference/lmer.html) |
+| Time to an event with censoring | Cox proportional hazards model | [`survival::coxph()`](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/coxph.html) |
+
+**FYI only:** these are examples to recognize, not additional models to fit today.
+The question and data structure guide the choice. Check model-specific assumptions,
+coefficient and prediction scales, and validation units. Many reuse the formula/data interface.
+
 ## 7. Choose evidence for each question {.smaller .recap}
 
 ::: {.course-link}
@@ -1189,7 +1727,8 @@ bootstrap_arm <- function(data) {
 }
 set.seed(1615)
 boot_arm <- replicate(1000, bootstrap_arm(recap_data))
-stopifnot(length(boot_arm) == 1000L, all(is.finite(boot_arm)))
+stopifnot(length(boot_arm) == 1000L, all(is.finite(boot_arm)),
+          isTRUE(all.equal(boot_arm, compare_boot)))
 ```
 
 Resample **whole participants within each arm**, preserving their paired measurements.
@@ -1441,11 +1980,11 @@ Include source, rendered report, figure, input access, limitations, and rerun in
 
 | Course skills | Evidence now visible in our analysis |
 |---|---|
-| 1–2: reports and version control | Rendered answer, source, and documented code revision |
+| 0–2: projects, reports, and Git | Saved source, clean-session rendering, and reviewed changes |
 | 3–5: objects, tables, imports | Types, missingness checks, row inventory, and MD5 manifest |
-| 6–7: manipulation, joins, reshaping | Group counts, matched IDs, 80 wide / 160 long rows |
+| 6–7: derive, match, join, reshape | New variables, regex checks, matched IDs, 80 wide / 160 long rows |
 | 8: visualization | Labeled baseline-versus-week-12 scatterplot |
-| 11–13: functions, debugging, iteration | Reusable checks, resampling function, CV loop |
+| 11–13: functions, debugging, iteration | apply-family summaries, reusable checks, resampling, and CV |
 | 14–16: simulation, resampling, modeling | Reproducible seeds, bootstrap distribution, fitted model, CV error |
 
 **9: AI-assisted coding** supports drafting only with review and tests.
