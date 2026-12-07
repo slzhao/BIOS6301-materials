@@ -214,6 +214,7 @@ Department of Biostatistics, Vanderbilt University Medical Center
 <ul>
 <li>Fit and inspect a regression model, interpret results, and make predictions.</li>
 <li>Evaluate held-out predictions with cross-validation and a simple benchmark.</li>
+<li>Choose and run simulation, bootstrap, or CV to match the question.</li>
 <li>Review the course skills through a practical research workflow.</li>
 <li>Prepare a reproducible analysis and report.</li>
 </ul>
@@ -805,11 +806,104 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <section id="cross-validation" class="slide level2 section-divider">
 <h2>Cross-validation</h2>
 </section>
-<section id="prediction-on-new-participants" class="slide level2 smaller">
-<h2>Prediction on new participants</h2>
-<p>The coefficient table describes the fitted model. Its fitted values use the same observations that estimated the coefficients.</p>
-<p>For prediction, ask how well the procedure works for a <strong>new participant</strong>. Reserve that participant’s outcome until after making the prediction.</p>
-<p>Our core validation uses the same complete data and a prespecified formula. Imputation and model selection are optional extensions.</p>
+<section id="simulation-bootstrap-and-cross-validation" class="slide level2 smaller">
+<h2>Simulation, bootstrap, and cross-validation</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>What we repeat</th>
+<th>Primary purpose in this course</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Simulation (14)</strong></td>
+<td>Generate data under specified assumptions</td>
+<td>Study a method’s bias, coverage, power, or prediction performance when truth is known</td>
+</tr>
+<tr class="even">
+<td><strong>Bootstrap (15)</strong></td>
+<td>Sample observed participants with replacement and recompute an estimate</td>
+<td>Approximate sampling variability, such as an estimate’s SE or confidence interval</td>
+</tr>
+<tr class="odd">
+<td><strong>Cross-validation (16)</strong></td>
+<td>Fit on training participants and predict held-out participants</td>
+<td>Estimate prediction error on new observations under an appropriate split</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why:</strong> simulation supplies a known truth; bootstrap approximates repeated samples; CV withholds outcomes from the fit that will predict them.</p>
+<p>Simulation can compare bootstrap and CV procedures. Repetition alone does not tell us which question a method answers.</p>
+</section>
+<section id="why-use-cross-validation-for-prediction" class="slide level2 smaller">
+<h2>Why use cross-validation for prediction?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What we calculate</th>
+<th>What it tells us</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bootstrap spread of a treatment coefficient</td>
+<td>How variable the adjusted comparison may be across samples</td>
+</tr>
+<tr class="even">
+<td>Error in predictions made without the assessed participant</td>
+<td>How accurately the fitting procedure predicts new participants</td>
+</tr>
+</tbody>
+</table>
+<p>Training error reuses outcomes that helped fit the model, so it can be optimistic. CV gives each assessed participant a prediction from a model fitted without them.</p>
+<p><strong>Our reason for using CV:</strong> the separation between fitting and assessment directly matches the prediction question and is easy to trace in code.</p>
+<p>Use time-ordered splits for future time periods. Random folds target new observations under comparable conditions; they do not guarantee performance in a new setting.</p>
+</section>
+<section id="can-bootstrap-evaluate-prediction-too" class="slide level2 smaller">
+<h2>Can bootstrap evaluate prediction too?</h2>
+<p><strong>Yes, with a procedure designed for prediction validation.</strong></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bootstrap use</th>
+<th>How it addresses the target</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Uncertainty in an estimate</td>
+<td>Refit in each resample and summarize the estimates’ variation</td>
+</tr>
+<tr class="even">
+<td>Out-of-bag evaluation</td>
+<td>Assess a bootstrap fit using observations absent from that resample</td>
+</tr>
+<tr class="odd">
+<td>Optimism correction</td>
+<td>Estimate how much apparent performance overstates predictive performance and adjust it</td>
+</tr>
+</tbody>
+</table>
+<p>An ordinary coefficient bootstrap interval does not estimate held-out RMSE. Specialized bootstrap validation can work well, particularly for some smaller-sample modeling problems. <strong>Neither method is universally best.</strong></p>
+<p>CV is our main worked prediction example. Bootstrap validation details remain optional.</p>
+<div class="source-credit">
+<p>Further reading: <a href="https://doi.org/10.1080/01621459.1997.10474007">Efron &amp; Tibshirani (1997)</a>; <a href="https://doi.org/10.1016/S0895-4356(01)00341-9">Steyerberg et al.&nbsp;(2001)</a>.</p>
+</div>
 </section>
 <section id="five-fold-cross-validation-in-words" class="slide level2 smaller">
 <h2>Five-fold cross-validation in words</h2>
@@ -932,6 +1026,226 @@ fold Control Treatment
 <li>If validation selects a model, reserve separate data for final evaluation.</li>
 </ul>
 <p>Nested CV separates selection and evaluation with inner and outer splits. Its implementation and the imputation/leakage comparison are optional.</p>
+</section>
+<section id="three-methods-choose-the-question-first" class="slide level2 smaller">
+<h2>Three methods: choose the question first</h2>
+<p>The same regression can serve three different questions.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question about our SBP study</th>
+<th>Start with</th>
+<th>What changes on each repetition?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>If the true treatment coefficient were −7, would our estimator recover it?</td>
+<td><strong>Simulation</strong></td>
+<td>Generate new outcomes from a specified model</td>
+</tr>
+<tr class="even">
+<td>How uncertain is the treatment coefficient estimated from these 80 people?</td>
+<td><strong>Bootstrap</strong></td>
+<td>Resample observed participants with replacement</td>
+</tr>
+<tr class="odd">
+<td>How accurately can we predict SBP for new, comparable people?</td>
+<td><strong>Cross-validation</strong></td>
+<td>Change who trains the model and who is held out</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Before coding:</strong> name the target, the independent unit, and the result to save. The next three examples reuse <code>analysis</code> and the regression formula from Part 1.</p>
+</section>
+<section id="run-simulation-recover-a-known-coefficient" class="slide level2 smaller">
+<h2>Run simulation: recover a known coefficient</h2>
+<p>Keep the 80 participants’ predictors fixed; generate new outcomes with independent Normal errors (SD 7). This is a hypothetical model, not a claim about the real truth.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1614</span>)</span>
+<span id="cb53-2"><a aria-hidden="true" tabindex="-1"></a>compare_truth <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">7</span></span>
+<span id="cb53-3"><a aria-hidden="true" tabindex="-1"></a>compare_sim <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, {</span>
+<span id="cb53-4"><a aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> analysis</span>
+<span id="cb53-5"><a aria-hidden="true" tabindex="-1"></a>  d<span class="sc">$</span>sbp_12 <span class="ot">&lt;-</span> <span class="fu">with</span>(d, <span class="dv">40</span> <span class="sc">+</span> .<span class="dv">7</span> <span class="sc">*</span> sbp_0 <span class="sc">+</span> .<span class="dv">1</span> <span class="sc">*</span> age <span class="sc">+</span></span>
+<span id="cb53-6"><a aria-hidden="true" tabindex="-1"></a>    compare_truth <span class="sc">*</span> (arm <span class="sc">==</span> <span class="st">"Treatment"</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(d), <span class="at">sd =</span> <span class="dv">7</span>))</span>
+<span id="cb53-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(sbp_12 <span class="sc">~</span> sbp_0 <span class="sc">+</span> age <span class="sc">+</span> arm, <span class="at">data =</span> d))[[<span class="st">"armTreatment"</span>]]</span>
+<span id="cb53-8"><a aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb53-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">truth =</span> compare_truth, <span class="at">average =</span> <span class="fu">mean</span>(compare_sim),</span>
+<span id="cb53-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">bias =</span> <span class="fu">mean</span>(compare_sim) <span class="sc">-</span> compare_truth)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Truth</th>
+<th style="text-align: right;">Average</th>
+<th style="text-align: right;">Bias</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">-6.912</td>
+<td style="text-align: right;">0.088</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Bias compares estimates with <strong>known truth</strong>. It is estimated with Monte Carlo error; change the generating assumptions to study other scenarios. <a href="../../course/session14/slides.html">Session 14</a></p>
+</div>
+</section>
+<section id="run-bootstrap-quantify-coefficient-uncertainty" class="slide level2 smaller">
+<h2>Run bootstrap: quantify coefficient uncertainty</h2>
+<p>Sample whole participants <strong>within each arm</strong>; preserve their predictors and outcome. Assume independent participants within arm. No new outcomes are generated.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a aria-hidden="true" tabindex="-1"></a>compare_boot_once <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb54-2"><a aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(d)), d<span class="sc">$</span>arm)</span>
+<span id="cb54-3"><a aria-hidden="true" tabindex="-1"></a>  draw <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(rows, <span class="cf">function</span>(i)</span>
+<span id="cb54-4"><a aria-hidden="true" tabindex="-1"></a>    i[<span class="fu">sample.int</span>(<span class="fu">length</span>(i), <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">TRUE</span>)]))</span>
+<span id="cb54-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(sbp_12 <span class="sc">~</span> sbp_0 <span class="sc">+</span> age <span class="sc">+</span> arm,</span>
+<span id="cb54-6"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> d[draw, ], <span class="at">na.action =</span> na.fail))[[<span class="st">"armTreatment"</span>]]</span>
+<span id="cb54-7"><a aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb54-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1615</span>)</span>
+<span id="cb54-9"><a aria-hidden="true" tabindex="-1"></a>compare_boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">compare_boot_once</span>(analysis))</span>
+<span id="cb54-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">SE =</span> <span class="fu">sd</span>(compare_boot), <span class="fu">quantile</span>(compare_boot, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">Lower</th>
+<th style="text-align: right;">Upper</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1.52</td>
+<td style="text-align: right;">-9.75</td>
+<td style="text-align: right;">-3.91</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Spread estimates the coefficient’s SE; quantiles give a 95% percentile interval. This is not an interval for an individual SBP prediction. <a href="../../course/session15/slides.html">Session 15</a></p>
+</div>
+</section>
+<section id="run-cv-score-held-out-predictions" class="slide level2 smaller">
+<h2>Run CV: score held-out predictions</h2>
+<p>Use the checked helpers above: <code>make_folds()</code> assigns participants; <code>cv_predict()</code> refits in each training set and predicts its held-out fold.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1651</span>)</span>
+<span id="cb55-2"><a aria-hidden="true" tabindex="-1"></a>compare_fold <span class="ot">&lt;-</span> <span class="fu">make_folds</span>(analysis<span class="sc">$</span>arm, <span class="at">k =</span> <span class="dv">5</span>L)</span>
+<span id="cb55-3"><a aria-hidden="true" tabindex="-1"></a>compare_pred <span class="ot">&lt;-</span> <span class="fu">cv_predict</span>(analysis, compare_fold)</span>
+<span id="cb55-4"><a aria-hidden="true" tabindex="-1"></a>compare_cv <span class="ot">&lt;-</span> <span class="fu">rmse</span>(analysis<span class="sc">$</span>sbp_12, compare_pred)</span>
+<span id="cb55-5"><a aria-hidden="true" tabindex="-1"></a>compare_cv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Participants</th>
+<th style="text-align: right;">Training_per_fit</th>
+<th style="text-align: right;">Held_out_per_fit</th>
+<th style="text-align: right;">RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">6.47</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Five fits produce 80 held-out predictions. Every outcome is scored once against a model trained without that participant. RMSE measures prediction error in mmHg.</p>
+</div>
+<p>This estimates performance for new, comparable participants when fitting on 64 people; it is not a confidence interval for the treatment coefficient.</p>
+</section>
+<section id="read-the-outputs-three-different-answers" class="slide level2 smaller">
+<h2>Read the outputs: three different answers</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 39%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Saved</th>
+<th style="text-align: left;">Result</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Simulation</td>
+<td style="text-align: left;">1,000 coefficient estimates</td>
+<td style="text-align: left;">Bias = 0.088 mmHg</td>
+<td style="text-align: left;">Recovery of known truth under our scenario</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bootstrap</td>
+<td style="text-align: left;">1,000 coefficient estimates</td>
+<td style="text-align: left;">95% CI: -9.75 to -3.91 mmHg</td>
+<td style="text-align: left;">Uncertainty in the observed adjusted comparison</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cross-validation</td>
+<td style="text-align: left;">80 held-out predictions</td>
+<td style="text-align: left;">RMSE = 6.47 mmHg</td>
+<td style="text-align: left;">Prediction error on held-out participants</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><strong>1,000 repetitions</strong> improve Monte Carlo precision; they do not create 1,000 independent participants.</li>
+<li><strong>Five folds</strong> define training/assessment roles; their scores are not five independent experiments.</li>
+<li>Bootstrap SE and CV RMSE can both use mmHg, but measure different things. Do not rank the methods by which number is smaller.</li>
+</ul>
+<p>Simulation can evaluate a bootstrap or CV procedure. Bootstrap can also assess prediction with a dedicated validation procedure; the coefficient CI above does not.</p>
+</section>
+<section id="which-method-would-you-use" class="slide level2 smaller">
+<h2>Which method would you use?</h2>
+<p>Choose a method <strong>and say what the code should save</strong> before revealing each answer.</p>
+<p><strong>A.</strong> “Would the treatment estimator still behave well with more outcome noise?”</p>
+<div class="fragment">
+<p><strong>Simulation:</strong> change the error SD, regenerate outcomes, refit, and save coefficients. Compare bias with known truth across scenarios.</p>
+</div>
+<p><strong>B.</strong> “How much might our adjusted treatment estimate vary across samples?”</p>
+<div class="fragment">
+<p><strong>Bootstrap:</strong> resample whole participants within arm, refit, and save coefficients. Report their SE or an appropriate confidence interval.</p>
+</div>
+<p><strong>C.</strong> “How accurate will predictions be for patients arriving next year?”</p>
+<div class="fragment">
+<p><strong>Time-ordered validation:</strong> train on earlier data and assess later data; save held-out predictions and errors. Our random five-fold split does not reproduce this time shift.</p>
+</div>
+<p><strong>D.</strong> “Can I claim good prediction because the treatment CI is narrow?”</p>
+<div class="fragment">
+<p><strong>No.</strong> Evaluate held-out prediction error with CV or another appropriate validation procedure. Precision of one coefficient does not establish predictive accuracy.</p>
+</div>
 </section></section>
 <section>
 <section id="part-2-course-summary" class="title-slide slide level1 section-divider center">
@@ -956,10 +1270,10 @@ fold Control Treatment
 <b>1. Question</b><span>Two questions from the PI</span>
 </div>
 <div>
-<b>2. Inputs</b><span>Two CSVs and a manifest</span>
+<b>2. Inputs</b><span>Project records, storage, and manifest</span>
 </div>
 <div>
-<b>3. Checks</b><span>Table keys and quality log</span>
+<b>3. Check and derive</b><span>Keys, formats, and new variables</span>
 </div>
 <div>
 <b>4. Preparation</b><span>One row per participant</span>
@@ -1031,6 +1345,141 @@ fold Control Treatment
 </table>
 <p><strong>Clarify with the PI:</strong> assignment design, eligibility, visit window, and missing-data policy. These synthetic data illustrate computation. Causal interpretation needs suitable design and assumptions.</p>
 </section>
+<section id="reuse-the-habits-from-sessions-02" class="slide level2 smaller recap">
+<h2>2. Reuse the habits from Sessions 0–2</h2>
+<div class="course-link">
+<p><a href="../../course/session00/index.html">Session 0: setup</a> · <a href="../../course/session01/slides.html">Session 1: reports</a> · <a href="../../course/session02/slides.html">Session 2: Git</a></p>
+</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Earlier session</th>
+<th>What we do in this analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>0: Setup and orientation</strong></td>
+<td>Open the project. Use the Console to try code and the source editor to save it</td>
+</tr>
+<tr class="even">
+<td><strong>1: Reproducible documents</strong></td>
+<td>Keep code, results, and interpretation in <code>.qmd</code> or <code>.Rmd</code>. Render/Knit from a clean session</td>
+</tr>
+<tr class="odd">
+<td><strong>2: Git and GitHub</strong></td>
+<td>Review the diff, commit a meaningful checkpoint, then push the reviewed version</td>
+</tr>
+</tbody>
+</table>
+<p>Relative paths connect the saved report to its inputs. Rendered HTML is the result of running that source.</p>
+<div class="question">
+<p><strong>Discuss:</strong> you corrected a value only in the Console. Will a colleague get that correction by rendering your report?</p>
+</div>
+<div class="fragment">
+<p>Only if the saved source includes the correction. Record the rule and reason in code before rendering and committing.</p>
+</div>
+</section>
+<section id="save-the-request-design-and-metadata" class="slide level2 smaller recap">
+<h2>2. Save the request, design, and metadata</h2>
+<div class="course-link">
+<p><a href="../../course/session02/slides.html">Session 2: project records and Git</a> · <a href="../../course/session05/slides.html">Session 5: input documentation</a></p>
+</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Save with the project</th>
+<th>What we need to recover later</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PI’s email request and attachments</td>
+<td>Original question, sender/date, requested deliverables, and later clarifications</td>
+</tr>
+<tr class="even">
+<td>Study design or protocol file</td>
+<td>Design version, eligibility, visits, outcome definitions, and agreed analysis plan</td>
+</tr>
+<tr class="odd">
+<td>Metadata and delivery note</td>
+<td>File version, table/variable meanings, units, IDs, missing codes, expected rows and columns</td>
+</tr>
+</tbody>
+</table>
+<p>Keep dated originals, for example an email export or PDF and the received design file. Save revised versions without overwriting the record of what the PI originally sent.</p>
+<p>Original correspondence and documents may be sensitive. Keep those in approved private storage. Put a safe summary of decisions and file locations in the project’s README or <code>docs/</code>.</p>
+</section>
+<section id="choose-where-each-file-belongs" class="slide level2 smaller recap">
+<h2>2. Choose where each file belongs</h2>
+<div class="course-link">
+<p><a href="../../course/session02/slides.html">Session 2: what belongs in Git</a></p>
+</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File group</th>
+<th>Storage arrangement for a research project</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Code and safe documentation</td>
+<td>Project folder, tracked in Git</td>
+</tr>
+<tr class="even">
+<td>Small working data files</td>
+<td>Project subfolder such as <code>data-local/</code>, excluded with <code>.gitignore</code>, if local storage is permitted</td>
+</tr>
+<tr class="odd">
+<td>Large data files</td>
+<td>Separate approved data folder, often institutional OneDrive where permitted for that data</td>
+</tr>
+<tr class="even">
+<td>Sensitive email, design files, or metadata</td>
+<td>Approved restricted folder, such as <code>private-docs/</code> if permitted locally, excluded from Git</td>
+</tr>
+</tbody>
+</table>
+<p>Keep raw inputs unchanged. Give collaborators the data version, file manifest, and access instructions. Store machine-specific data paths in an ignored local configuration.</p>
+<p><strong>Size and sensitivity are separate decisions:</strong> a small sensitive file still needs approved storage and restricted access. Personal cloud accounts are not the default.</p>
+</section>
+<section id="check-what-git-will-actually-track" class="slide level2 smaller recap">
+<h2>2. Check what Git will actually track</h2>
+<div class="course-link">
+<p><a href="../../course/session02/slides.html">Session 2: .gitignore and review</a> · <a href="https://git-scm.com/docs/gitignore.html">Git documentation</a></p>
+</div>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p>Example project <code>.gitignore</code>:</p>
+<pre class="text"><code>/data-local/
+/private-docs/
+/output-private/
+/config-local.R
+.Rhistory
+.RData</code></pre>
+</div><div class="column" style="width:55%;">
+<p>Before adding or committing files:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb57-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> check-ignore <span class="at">-v</span> data-local/visits.csv</span>
+<span id="cb57-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span></span>
+<span id="cb57-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--cached</span> <span class="at">--name-only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Confirm the intended files are ignored and review every staged path. Commit <code>.gitignore</code> itself with the source code.</p>
+</div></div>
+<p><code>.gitignore</code> controls untracked files; it does not encrypt data, restrict access, or remove a file already tracked or present in history.</p>
+<p>Treat model objects, plots, and rendered reports as potentially sensitive too. If sensitive data were committed, stop pushing and follow the institution’s response process.</p>
+</section>
 <section id="import-the-two-received-files" class="slide level2 smaller recap">
 <h2>2. Import the two received files</h2>
 <div class="course-link">
@@ -1039,14 +1488,14 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb53-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
-<span id="cb53-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb53-4"><a aria-hidden="true" tabindex="-1"></a>baseline <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(</span>
-<span id="cb53-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="st">"starter/data/participants.csv"</span>)</span>
-<span id="cb53-6"><a aria-hidden="true" tabindex="-1"></a>week12 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(</span>
-<span id="cb53-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="st">"starter/data/followup.csv"</span>)</span>
-<span id="cb53-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(baseline, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb58-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb58-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb58-4"><a aria-hidden="true" tabindex="-1"></a>baseline <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(</span>
+<span id="cb58-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="st">"starter/data/participants.csv"</span>)</span>
+<span id="cb58-6"><a aria-hidden="true" tabindex="-1"></a>week12 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(</span>
+<span id="cb58-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="st">"starter/data/followup.csv"</span>)</span>
+<span id="cb58-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(baseline, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1121,9 +1570,9 @@ fold Control Treatment
 <p><a href="../../course/session05/slides.html">Session 5: checksums</a> · <a href="../../course/session02/slides.html">Session 2: version history</a></p>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a aria-hidden="true" tabindex="-1"></a>input_files <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"starter/data/participants.csv"</span>, <span class="st">"starter/data/followup.csv"</span>)</span>
-<span id="cb54-2"><a aria-hidden="true" tabindex="-1"></a>input_md5 <span class="ot">&lt;-</span> tools<span class="sc">::</span><span class="fu">md5sum</span>(input_files)</span>
-<span id="cb54-3"><a aria-hidden="true" tabindex="-1"></a>manifest <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">file =</span> <span class="fu">basename</span>(input_files), <span class="at">md5 =</span> <span class="fu">unname</span>(input_md5))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a aria-hidden="true" tabindex="-1"></a>input_files <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"starter/data/participants.csv"</span>, <span class="st">"starter/data/followup.csv"</span>)</span>
+<span id="cb59-2"><a aria-hidden="true" tabindex="-1"></a>input_md5 <span class="ot">&lt;-</span> tools<span class="sc">::</span><span class="fu">md5sum</span>(input_files)</span>
+<span id="cb59-3"><a aria-hidden="true" tabindex="-1"></a>manifest <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">file =</span> <span class="fu">basename</span>(input_files), <span class="at">md5 =</span> <span class="fu">unname</span>(input_md5))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="fragment">
 <div class="cell">
@@ -1152,6 +1601,55 @@ fold Control Treatment
 <p>Keep received files unchanged. Record source, extraction date, version, and code revision. If available, use a <strong>data dictionary</strong> for units, allowed values, missing codes, IDs, and visit definitions.</p>
 <p><strong>Discuss:</strong> if an MD5 changes, what must we review? A matching checksum establishes byte identity, not data quality.</p>
 </section>
+<section id="compare-dimensions-with-the-delivery-note" class="slide level2 smaller recap">
+<h2>3. Compare dimensions with the delivery note</h2>
+<div class="course-link">
+<p><a href="../../course/session04/slides.html">Sessions 3–4: objects and dimensions</a> · <a href="../../course/session05/slides.html">Session 5: import checks</a></p>
+</div>
+<p>Example agreed expectations: <strong>80 rows × 4 columns</strong> in the baseline file, and <strong>80 × 2</strong> in follow-up. These row counts exclude the header.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a aria-hidden="true" tabindex="-1"></a>shape_check <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb60-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">file =</span> <span class="fu">c</span>(<span class="st">"participants"</span>, <span class="st">"followup"</span>),</span>
+<span id="cb60-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">expected_rows =</span> <span class="fu">c</span>(<span class="dv">80</span>L, <span class="dv">80</span>L), <span class="at">read_rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(baseline), <span class="fu">nrow</span>(week12)),</span>
+<span id="cb60-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">expected_cols =</span> <span class="fu">c</span>(<span class="dv">4</span>L, <span class="dv">2</span>L), <span class="at">read_cols =</span> <span class="fu">c</span>(<span class="fu">ncol</span>(baseline), <span class="fu">ncol</span>(week12)))</span>
+<span id="cb60-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(shape_check<span class="sc">$</span>expected_rows <span class="sc">==</span> shape_check<span class="sc">$</span>read_rows),</span>
+<span id="cb60-6"><a aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(shape_check<span class="sc">$</span>expected_cols <span class="sc">==</span> shape_check<span class="sc">$</span>read_cols))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">File</th>
+<th style="text-align: right;">Expected rows</th>
+<th style="text-align: right;">Read rows</th>
+<th style="text-align: right;">Expected cols</th>
+<th style="text-align: right;">Read cols</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">participants</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">followup</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Use the provider’s expected counts. If they differ, inspect the delimiter, sheet, skipped records, and footer rows. Then verify column names, types, and IDs.</p>
+</div>
+</section>
 <section id="inspect-rows-ids-and-missing-values" class="slide level2 smaller recap">
 <h2>3. Inspect rows, IDs, and missing values</h2>
 <div class="course-link">
@@ -1160,16 +1658,16 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a aria-hidden="true" tabindex="-1"></a>inventory <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb55-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">rows =</span> <span class="fu">nrow</span>(x),</span>
-<span id="cb55-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">people =</span> <span class="fu">n_distinct</span>(x<span class="sc">$</span>id),</span>
-<span id="cb55-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_ID =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(x<span class="sc">$</span>id)),</span>
-<span id="cb55-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">duplicate_ID =</span> <span class="fu">anyDuplicated</span>(x<span class="sc">$</span>id),</span>
-<span id="cb55-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_cells =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(x)))</span>
-<span id="cb55-7"><a aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb55-8"><a aria-hidden="true" tabindex="-1"></a>audit <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb55-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">baseline =</span> <span class="fu">inventory</span>(baseline),</span>
-<span id="cb55-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">week12 =</span> <span class="fu">inventory</span>(week12), <span class="at">.id =</span> <span class="st">"table"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a aria-hidden="true" tabindex="-1"></a>inventory <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb61-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">rows =</span> <span class="fu">nrow</span>(x), <span class="at">columns =</span> <span class="fu">ncol</span>(x),</span>
+<span id="cb61-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">people =</span> <span class="fu">n_distinct</span>(x<span class="sc">$</span>id),</span>
+<span id="cb61-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_ID =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(x<span class="sc">$</span>id)),</span>
+<span id="cb61-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">duplicate_ID =</span> <span class="fu">anyDuplicated</span>(x<span class="sc">$</span>id),</span>
+<span id="cb61-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_cells =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(x)))</span>
+<span id="cb61-7"><a aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb61-8"><a aria-hidden="true" tabindex="-1"></a>audit <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb61-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">baseline =</span> <span class="fu">inventory</span>(baseline),</span>
+<span id="cb61-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">week12 =</span> <span class="fu">inventory</span>(week12), <span class="at">.id =</span> <span class="st">"table"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1238,14 +1736,14 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(baseline)</span>
-<span id="cb56-2"><a aria-hidden="true" tabindex="-1"></a>value_checks <span class="ot">&lt;-</span> baseline <span class="sc">|&gt;</span></span>
-<span id="cb56-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb56-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_age =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(age)),</span>
-<span id="cb56-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">nonpositive_sbp =</span> <span class="fu">sum</span>(sbp_0 <span class="sc">&lt;=</span> <span class="dv">0</span>),</span>
-<span id="cb56-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">unknown_arm =</span> <span class="fu">sum</span>(<span class="sc">!</span>arm <span class="sc">%in%</span></span>
-<span id="cb56-7"><a aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>)))</span>
-<span id="cb56-8"><a aria-hidden="true" tabindex="-1"></a>value_checks</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(baseline)</span>
+<span id="cb62-2"><a aria-hidden="true" tabindex="-1"></a>value_checks <span class="ot">&lt;-</span> baseline <span class="sc">|&gt;</span></span>
+<span id="cb62-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb62-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_age =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(age)),</span>
+<span id="cb62-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">nonpositive_sbp =</span> <span class="fu">sum</span>(sbp_0 <span class="sc">&lt;=</span> <span class="dv">0</span>),</span>
+<span id="cb62-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">unknown_arm =</span> <span class="fu">sum</span>(<span class="sc">!</span>arm <span class="sc">%in%</span></span>
+<span id="cb62-7"><a aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>)))</span>
+<span id="cb62-8"><a aria-hidden="true" tabindex="-1"></a>value_checks</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1282,6 +1780,157 @@ fold Control Treatment
 <p>These checks find no flagged values. Still confirm units and plausible ranges for the study. Keep IDs as text when leading zeros matter. Record uncertain values and decisions in an issue log.</p>
 </div>
 </section>
+<section id="create-variables-with-explicit-meanings" class="slide level2 smaller recap">
+<h2>3. Create variables with explicit meanings</h2>
+<div class="course-link">
+<p><a href="../../course/session03/slides.html">Session 3: vectors and arithmetic</a> · <a href="../../course/session04/slides.html">Session 4: factors</a> · <a href="../../course/session06/slides.html">Session 6: mutate()</a></p>
+</div>
+<div class="question">
+<p><strong>Predict:</strong> for age 56, what are age in decades and age minus 60?</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a aria-hidden="true" tabindex="-1"></a>baseline_derived <span class="ot">&lt;-</span> baseline <span class="sc">|&gt;</span></span>
+<span id="cb64-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb64-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">age_decades =</span> age <span class="sc">/</span> <span class="dv">10</span>,</span>
+<span id="cb64-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">age_from_60 =</span> age <span class="sc">-</span> <span class="dv">60</span>,</span>
+<span id="cb64-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">arm =</span> <span class="fu">factor</span>(arm,</span>
+<span id="cb64-6"><a aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>)))</span>
+<span id="cb64-7"><a aria-hidden="true" tabindex="-1"></a>baseline_derived <span class="sc">|&gt;</span></span>
+<span id="cb64-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, age, age_decades,</span>
+<span id="cb64-9"><a aria-hidden="true" tabindex="-1"></a>         age_from_60) <span class="sc">|&gt;</span></span>
+<span id="cb64-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="fragment" data-fragment-index="0">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">ID</th>
+<th style="text-align: right;">Age</th>
+<th style="text-align: right;">Decades</th>
+<th style="text-align: right;">Age - 60</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P001</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">5.6</td>
+<td style="text-align: right;">-4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">P002</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">6.9</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">P003</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">reference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Control</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="0">
+<p>Keep the raw age. Name each derived variable’s units and reference point. These illustrate derivation; our main model continues to use age in years.</p>
+</div>
+</section>
+<section id="use-a-pattern-to-check-identifiers" class="slide level2 smaller recap">
+<h2>3. Use a pattern to check identifiers</h2>
+<div class="course-link">
+<p><a href="../../course/session07/slides.html">Session 7: text matching</a> · Regex extension: match a format</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># P followed by exactly three digits</span></span>
+<span id="cb65-2"><a aria-hidden="true" tabindex="-1"></a>pattern <span class="ot">&lt;-</span> <span class="st">"^P[0-9]{3}$"</span></span>
+<span id="cb65-3"><a aria-hidden="true" tabindex="-1"></a>id_ok <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(baseline<span class="sc">$</span>id) <span class="sc">&amp;</span></span>
+<span id="cb65-4"><a aria-hidden="true" tabindex="-1"></a>  stringr<span class="sc">::</span><span class="fu">str_detect</span>(baseline<span class="sc">$</span>id, pattern)</span>
+<span id="cb65-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(id_ok)</span>
+<span id="cb65-6"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Separate examples of malformed IDs</span></span>
+<span id="cb65-7"><a aria-hidden="true" tabindex="-1"></a>examples <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"P001"</span>, <span class="st">"P01"</span>, <span class="st">"P001x"</span>, <span class="st">"p001"</span>)</span>
+<span id="cb65-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">id =</span> examples,</span>
+<span id="cb65-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">matches =</span> stringr<span class="sc">::</span><span class="fu">str_detect</span>(</span>
+<span id="cb65-10"><a aria-hidden="true" tabindex="-1"></a>    examples, pattern))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="fragment" data-fragment-index="0">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">passed</th>
+<th style="text-align: right;">flagged</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">id</th>
+<th style="text-align: left;">matches</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P001</td>
+<td style="text-align: left;">TRUE</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">P01</td>
+<td style="text-align: left;">FALSE</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">P001x</td>
+<td style="text-align: left;">FALSE</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">p001</td>
+<td style="text-align: left;">FALSE</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="0">
+<p><code>^</code> starts the string, <code>[0-9]{3}</code> requires three digits, and <code>$</code> ends it. Base R’s <code>grepl(pattern, x)</code> also tests a pattern. Use <code>fixed()</code> for literal text in stringr. Check the documented ID format; a matching pattern does not establish identity or uniqueness.</p>
+</div>
+</section>
 <section id="join-by-id-and-account-for-every-person" class="slide level2 smaller recap">
 <h2>4. Join by ID and account for every person</h2>
 <div class="course-link">
@@ -1290,17 +1939,17 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(baseline<span class="sc">$</span>id),</span>
-<span id="cb58-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyNA</span>(week12<span class="sc">$</span>id),</span>
-<span id="cb58-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyDuplicated</span>(baseline<span class="sc">$</span>id),</span>
-<span id="cb58-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyDuplicated</span>(week12<span class="sc">$</span>id))</span>
-<span id="cb58-5"><a aria-hidden="true" tabindex="-1"></a>joined <span class="ot">&lt;-</span> <span class="fu">left_join</span>(baseline, week12,</span>
-<span id="cb58-6"><a aria-hidden="true" tabindex="-1"></a>                    <span class="at">by =</span> <span class="st">"id"</span>)</span>
-<span id="cb58-7"><a aria-hidden="true" tabindex="-1"></a>join_counts <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb58-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">baseline =</span> <span class="fu">nrow</span>(baseline),</span>
-<span id="cb58-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">joined =</span> <span class="fu">nrow</span>(joined),</span>
-<span id="cb58-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">no_followup =</span> <span class="fu">nrow</span>(<span class="fu">anti_join</span>(</span>
-<span id="cb58-11"><a aria-hidden="true" tabindex="-1"></a>    baseline, week12, <span class="at">by =</span> <span class="st">"id"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(baseline<span class="sc">$</span>id),</span>
+<span id="cb66-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyNA</span>(week12<span class="sc">$</span>id),</span>
+<span id="cb66-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyDuplicated</span>(baseline<span class="sc">$</span>id),</span>
+<span id="cb66-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">anyDuplicated</span>(week12<span class="sc">$</span>id))</span>
+<span id="cb66-5"><a aria-hidden="true" tabindex="-1"></a>joined <span class="ot">&lt;-</span> <span class="fu">left_join</span>(baseline, week12,</span>
+<span id="cb66-6"><a aria-hidden="true" tabindex="-1"></a>                    <span class="at">by =</span> <span class="st">"id"</span>)</span>
+<span id="cb66-7"><a aria-hidden="true" tabindex="-1"></a>join_counts <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb66-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">baseline =</span> <span class="fu">nrow</span>(baseline),</span>
+<span id="cb66-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">joined =</span> <span class="fu">nrow</span>(joined),</span>
+<span id="cb66-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">no_followup =</span> <span class="fu">nrow</span>(<span class="fu">anti_join</span>(</span>
+<span id="cb66-11"><a aria-hidden="true" tabindex="-1"></a>    baseline, week12, <span class="at">by =</span> <span class="st">"id"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1379,13 +2028,13 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Deliberately damaged teaching copy</span></span>
-<span id="cb59-2"><a aria-hidden="true" tabindex="-1"></a>duplicate_demo <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb59-3"><a aria-hidden="true" tabindex="-1"></a>  week12, week12[<span class="dv">1</span>, ])</span>
-<span id="cb59-4"><a aria-hidden="true" tabindex="-1"></a>bad_join <span class="ot">&lt;-</span> <span class="fu">left_join</span>(baseline,</span>
-<span id="cb59-5"><a aria-hidden="true" tabindex="-1"></a>  duplicate_demo, <span class="at">by =</span> <span class="st">"id"</span>)</span>
-<span id="cb59-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rows =</span> <span class="fu">nrow</span>(bad_join),</span>
-<span id="cb59-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">people =</span> <span class="fu">n_distinct</span>(bad_join<span class="sc">$</span>id))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Deliberately damaged teaching copy</span></span>
+<span id="cb67-2"><a aria-hidden="true" tabindex="-1"></a>duplicate_demo <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb67-3"><a aria-hidden="true" tabindex="-1"></a>  week12, week12[<span class="dv">1</span>, ])</span>
+<span id="cb67-4"><a aria-hidden="true" tabindex="-1"></a>bad_join <span class="ot">&lt;-</span> <span class="fu">left_join</span>(baseline,</span>
+<span id="cb67-5"><a aria-hidden="true" tabindex="-1"></a>  duplicate_demo, <span class="at">by =</span> <span class="st">"id"</span>)</span>
+<span id="cb67-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rows =</span> <span class="fu">nrow</span>(bad_join),</span>
+<span id="cb67-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">people =</span> <span class="fu">n_distinct</span>(bad_join<span class="sc">$</span>id))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1440,14 +2089,14 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> joined <span class="sc">|&gt;</span></span>
-<span id="cb60-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(sbp_0, sbp_12),</span>
-<span id="cb60-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"visit_week"</span>,</span>
-<span id="cb60-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">names_prefix =</span> <span class="st">"sbp_"</span>,</span>
-<span id="cb60-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">names_transform =</span> <span class="fu">list</span>(</span>
-<span id="cb60-6"><a aria-hidden="true" tabindex="-1"></a>      <span class="at">visit_week =</span> as.integer),</span>
-<span id="cb60-7"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"sbp"</span>)</span>
-<span id="cb60-8"><a aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span> <span class="fu">count</span>(visit_week)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a aria-hidden="true" tabindex="-1"></a>visits <span class="ot">&lt;-</span> joined <span class="sc">|&gt;</span></span>
+<span id="cb68-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(sbp_0, sbp_12),</span>
+<span id="cb68-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"visit_week"</span>,</span>
+<span id="cb68-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">names_prefix =</span> <span class="st">"sbp_"</span>,</span>
+<span id="cb68-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">names_transform =</span> <span class="fu">list</span>(</span>
+<span id="cb68-6"><a aria-hidden="true" tabindex="-1"></a>      <span class="at">visit_week =</span> as.integer),</span>
+<span id="cb68-7"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"sbp"</span>)</span>
+<span id="cb68-8"><a aria-hidden="true" tabindex="-1"></a>visits <span class="sc">|&gt;</span> <span class="fu">count</span>(visit_week)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1520,16 +2169,16 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a aria-hidden="true" tabindex="-1"></a>bad_filter <span class="ot">&lt;-</span> visits <span class="sc">|&gt;</span></span>
-<span id="cb61-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(visit_week <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span></span>
-<span id="cb61-3"><a aria-hidden="true" tabindex="-1"></a>         visit_week <span class="sc">==</span> <span class="dv">12</span>)</span>
-<span id="cb61-4"><a aria-hidden="true" tabindex="-1"></a>outcomes <span class="ot">&lt;-</span> visits <span class="sc">|&gt;</span></span>
-<span id="cb61-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(visit_week <span class="sc">==</span> <span class="dv">12</span>)</span>
-<span id="cb61-6"><a aria-hidden="true" tabindex="-1"></a>required <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"arm"</span>, <span class="st">"age"</span>,</span>
-<span id="cb61-7"><a aria-hidden="true" tabindex="-1"></a>              <span class="st">"sbp_0"</span>, <span class="st">"sbp_12"</span>)</span>
-<span id="cb61-8"><a aria-hidden="true" tabindex="-1"></a>recap_keep <span class="ot">&lt;-</span> <span class="fu">complete.cases</span>(</span>
-<span id="cb61-9"><a aria-hidden="true" tabindex="-1"></a>  joined[, required])</span>
-<span id="cb61-10"><a aria-hidden="true" tabindex="-1"></a>recap_data <span class="ot">&lt;-</span> joined[recap_keep, required]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a aria-hidden="true" tabindex="-1"></a>bad_filter <span class="ot">&lt;-</span> visits <span class="sc">|&gt;</span></span>
+<span id="cb69-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(visit_week <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span></span>
+<span id="cb69-3"><a aria-hidden="true" tabindex="-1"></a>         visit_week <span class="sc">==</span> <span class="dv">12</span>)</span>
+<span id="cb69-4"><a aria-hidden="true" tabindex="-1"></a>outcomes <span class="ot">&lt;-</span> visits <span class="sc">|&gt;</span></span>
+<span id="cb69-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(visit_week <span class="sc">==</span> <span class="dv">12</span>)</span>
+<span id="cb69-6"><a aria-hidden="true" tabindex="-1"></a>required <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"arm"</span>, <span class="st">"age"</span>,</span>
+<span id="cb69-7"><a aria-hidden="true" tabindex="-1"></a>              <span class="st">"sbp_0"</span>, <span class="st">"sbp_12"</span>)</span>
+<span id="cb69-8"><a aria-hidden="true" tabindex="-1"></a>recap_keep <span class="ot">&lt;-</span> <span class="fu">complete.cases</span>(</span>
+<span id="cb69-9"><a aria-hidden="true" tabindex="-1"></a>  joined[, required])</span>
+<span id="cb69-10"><a aria-hidden="true" tabindex="-1"></a>recap_data <span class="ot">&lt;-</span> joined[recap_keep, required]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1582,14 +2231,16 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a aria-hidden="true" tabindex="-1"></a>group_summary <span class="ot">&lt;-</span> recap_data <span class="sc">|&gt;</span></span>
-<span id="cb62-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(arm) <span class="sc">|&gt;</span></span>
-<span id="cb62-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb62-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">baseline =</span> <span class="fu">mean</span>(sbp_0),</span>
-<span id="cb62-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">week12 =</span> <span class="fu">mean</span>(sbp_12),</span>
-<span id="cb62-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">change =</span> <span class="fu">mean</span>(sbp_12 <span class="sc">-</span> sbp_0),</span>
-<span id="cb62-7"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb62-8"><a aria-hidden="true" tabindex="-1"></a>group_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a aria-hidden="true" tabindex="-1"></a>recap_data <span class="ot">&lt;-</span> recap_data <span class="sc">|&gt;</span></span>
+<span id="cb70-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">change =</span> sbp_12 <span class="sc">-</span> sbp_0)</span>
+<span id="cb70-3"><a aria-hidden="true" tabindex="-1"></a>group_summary <span class="ot">&lt;-</span> recap_data <span class="sc">|&gt;</span></span>
+<span id="cb70-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(arm) <span class="sc">|&gt;</span></span>
+<span id="cb70-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb70-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">baseline =</span> <span class="fu">mean</span>(sbp_0),</span>
+<span id="cb70-7"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">week12 =</span> <span class="fu">mean</span>(sbp_12),</span>
+<span id="cb70-8"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">change =</span> <span class="fu">mean</span>(change),</span>
+<span id="cb70-9"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb70-10"><a aria-hidden="true" tabindex="-1"></a>group_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1627,9 +2278,205 @@ fold Control Treatment
 </div>
 </div></div>
 <div class="fragment" data-fragment-index="0">
-<p>All SBP summaries are in <strong>mmHg</strong>. Change is week 12 minus baseline.</p>
+<p>All SBP summaries are in <strong>mmHg</strong>. We derive change after joining by ID. Negative change means SBP decreased. Outcome-derived variables are unavailable for baseline-only prediction.</p>
 <p><strong>Discuss:</strong> what can these unadjusted means answer? What still requires the adjusted model?</p>
 </div>
+</section>
+<section id="use-apply-across-rows-or-columns" class="slide level2 smaller recap">
+<h2>5. Use apply() across rows or columns</h2>
+<div class="course-link">
+<p><a href="../../course/session04/slides.html">Session 4: matrices</a> · <a href="../../course/session13/slides.html">Session 13: apply() and margins</a></p>
+</div>
+<div class="question">
+<p><strong>Predict:</strong> with 80 rows and 2 SBP columns, how many means does each margin return?</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a aria-hidden="true" tabindex="-1"></a>sbp_matrix <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(</span>
+<span id="cb71-2"><a aria-hidden="true" tabindex="-1"></a>  recap_data[<span class="fu">c</span>(<span class="st">"sbp_0"</span>, <span class="st">"sbp_12"</span>)])</span>
+<span id="cb71-3"><a aria-hidden="true" tabindex="-1"></a>column_means <span class="ot">&lt;-</span> <span class="fu">apply</span>(sbp_matrix, <span class="dv">2</span>, mean)</span>
+<span id="cb71-4"><a aria-hidden="true" tabindex="-1"></a>person_means <span class="ot">&lt;-</span> <span class="fu">apply</span>(sbp_matrix, <span class="dv">1</span>, mean)</span>
+<span id="cb71-5"><a aria-hidden="true" tabindex="-1"></a>column_means</span>
+<span id="cb71-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(person_means, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="fragment" data-fragment-index="0">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">measure</th>
+<th style="text-align: right;">mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">sbp_0</td>
+<td style="text-align: right;">147.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sbp_12</td>
+<td style="text-align: right;">140.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">id</th>
+<th style="text-align: right;">two_visit_mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P001</td>
+<td style="text-align: right;">176.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">P002</td>
+<td style="text-align: right;">160.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">P003</td>
+<td style="text-align: right;">151.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="0">
+<p><code>MARGIN = 2</code>: one result per column. <code>MARGIN = 1</code>: one result per person. Use <code>colMeans()</code> / <code>rowMeans()</code> for this simple calculation. Select numeric columns first: including character IDs can coerce the whole matrix to text.</p>
+</div>
+</section>
+<section id="choose-an-apply-family-output" class="slide level2 smaller recap">
+<h2>5. Choose an apply-family output</h2>
+<div class="course-link">
+<p><a href="../../course/session11/slides.html">Session 11: function contracts</a> · <a href="../../course/session13/slides.html">Session 13: apply family</a></p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a aria-hidden="true" tabindex="-1"></a>numeric_cols <span class="ot">&lt;-</span> recap_data[</span>
+<span id="cb72-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"age"</span>, <span class="st">"sbp_0"</span>, <span class="st">"sbp_12"</span>)]</span>
+<span id="cb72-3"><a aria-hidden="true" tabindex="-1"></a>ranges <span class="ot">&lt;-</span> <span class="fu">lapply</span>(numeric_cols, range)</span>
+<span id="cb72-4"><a aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">vapply</span>(numeric_cols,</span>
+<span id="cb72-5"><a aria-hidden="true" tabindex="-1"></a>                mean, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb72-6"><a aria-hidden="true" tabindex="-1"></a>arm_means <span class="ot">&lt;-</span> <span class="fu">tapply</span>(recap_data<span class="sc">$</span>sbp_12,</span>
+<span id="cb72-7"><a aria-hidden="true" tabindex="-1"></a>                     recap_data<span class="sc">$</span>arm, mean)</span>
+<span id="cb72-8"><a aria-hidden="true" tabindex="-1"></a>means</span>
+<span id="cb72-9"><a aria-hidden="true" tabindex="-1"></a>arm_means</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="fragment" data-fragment-index="0">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">variable</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">min</th>
+<th style="text-align: right;">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: right;">60.6</td>
+<td style="text-align: right;">45.0</td>
+<td style="text-align: right;">87.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sbp_0</td>
+<td style="text-align: right;">147.1</td>
+<td style="text-align: right;">103.5</td>
+<td style="text-align: right;">180.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sbp_12</td>
+<td style="text-align: right;">140.0</td>
+<td style="text-align: right;">102.5</td>
+<td style="text-align: right;">172.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">arm</th>
+<th style="text-align: right;">week12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Control</td>
+<td style="text-align: right;">144.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Treatment</td>
+<td style="text-align: right;">135.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="0">
+<p><code>lapply()</code> keeps a list. <code>vapply(..., numeric(1))</code> requires one numeric result per input. <code>tapply()</code> summarizes by group. <code>sapply()</code> guesses the output shape, so it can change when inputs change. These means use the complete data; decide how to handle missing values before reusing the code.</p>
+</div>
+</section>
+<section id="choose-and-check-a-figure" class="slide level2 smaller recap">
+<h2>5. Choose and check a figure</h2>
+<div class="course-link">
+<p><a href="../../course/session08/slides.html">Session 8: visualization</a> · <a href="../../course/session07/slides.html">Session 7: repeated-visit structure</a></p>
+</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Useful starting plot</th>
+<th>Check before interpreting</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What is the distribution?</td>
+<td>Histogram or density</td>
+<td>Units, missing values, and sensitivity to bins or smoothing</td>
+</tr>
+<tr class="even">
+<td>How do groups differ?</td>
+<td>Boxplot with individual points</td>
+<td>Group sizes and the same outcome scale</td>
+</tr>
+<tr class="odd">
+<td>How are two variables related?</td>
+<td>Scatterplot</td>
+<td>Overlap, unusual points, and meaningful axis ranges</td>
+</tr>
+<tr class="even">
+<td>How do people change over visits?</td>
+<td>Trajectories from a long table</td>
+<td>Group lines by ID and put visits in the correct order</td>
+</tr>
+</tbody>
+</table>
+<p>Label units and the sample size; state what missing observations the figure omits. Use consistent colors and shapes across plots, and trace surprising points to IDs.</p>
+<p><strong>Read the next figure:</strong> what relationship is visible, what remains unadjusted, and which labels let a PI understand it without reading the code?</p>
 </section>
 <section id="plot-the-relationship-we-will-model" class="slide level2 smaller recap">
 <h2>5. Plot the relationship we will model</h2>
@@ -1639,15 +2486,15 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a aria-hidden="true" tabindex="-1"></a>sbp_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(recap_data,</span>
-<span id="cb63-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(sbp_0, sbp_12, <span class="at">colour =</span> arm,</span>
-<span id="cb63-3"><a aria-hidden="true" tabindex="-1"></a>      <span class="at">shape =</span> arm)) <span class="sc">+</span></span>
-<span id="cb63-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb63-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Baseline SBP (mmHg)"</span>,</span>
-<span id="cb63-6"><a aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Week-12 SBP (mmHg)"</span>,</span>
-<span id="cb63-7"><a aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="cn">NULL</span>, <span class="at">shape =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb63-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">16</span>)</span>
-<span id="cb63-9"><a aria-hidden="true" tabindex="-1"></a>sbp_plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a aria-hidden="true" tabindex="-1"></a>sbp_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(recap_data,</span>
+<span id="cb73-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(sbp_0, sbp_12, <span class="at">colour =</span> arm,</span>
+<span id="cb73-3"><a aria-hidden="true" tabindex="-1"></a>      <span class="at">shape =</span> arm)) <span class="sc">+</span></span>
+<span id="cb73-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb73-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Baseline SBP (mmHg)"</span>,</span>
+<span id="cb73-6"><a aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Week-12 SBP (mmHg)"</span>,</span>
+<span id="cb73-7"><a aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="cn">NULL</span>, <span class="at">shape =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb73-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">16</span>)</span>
+<span id="cb73-9"><a aria-hidden="true" tabindex="-1"></a>sbp_plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1655,7 +2502,7 @@ fold Control Treatment
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-46-1.png" style="width:100.0%"></p>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-63-1.png" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1674,16 +2521,16 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a aria-hidden="true" tabindex="-1"></a>recap_data<span class="sc">$</span>arm <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
-<span id="cb64-2"><a aria-hidden="true" tabindex="-1"></a>  recap_data<span class="sc">$</span>arm,</span>
-<span id="cb64-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>))</span>
-<span id="cb64-4"><a aria-hidden="true" tabindex="-1"></a>recap_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
-<span id="cb64-5"><a aria-hidden="true" tabindex="-1"></a>  sbp_12 <span class="sc">~</span> sbp_0 <span class="sc">+</span> age <span class="sc">+</span> arm,</span>
-<span id="cb64-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> recap_data, <span class="at">na.action =</span> na.fail)</span>
-<span id="cb64-7"><a aria-hidden="true" tabindex="-1"></a>arm_ci <span class="ot">&lt;-</span> <span class="fu">confint</span>(recap_fit,</span>
-<span id="cb64-8"><a aria-hidden="true" tabindex="-1"></a>                  <span class="st">"armTreatment"</span>)</span>
-<span id="cb64-9"><a aria-hidden="true" tabindex="-1"></a>arm_estimate <span class="ot">&lt;-</span> <span class="fu">coef</span>(recap_fit)[</span>
-<span id="cb64-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="st">"armTreatment"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a aria-hidden="true" tabindex="-1"></a>recap_data<span class="sc">$</span>arm <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
+<span id="cb74-2"><a aria-hidden="true" tabindex="-1"></a>  recap_data<span class="sc">$</span>arm,</span>
+<span id="cb74-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Control"</span>, <span class="st">"Treatment"</span>))</span>
+<span id="cb74-4"><a aria-hidden="true" tabindex="-1"></a>recap_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb74-5"><a aria-hidden="true" tabindex="-1"></a>  sbp_12 <span class="sc">~</span> sbp_0 <span class="sc">+</span> age <span class="sc">+</span> arm,</span>
+<span id="cb74-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> recap_data, <span class="at">na.action =</span> na.fail)</span>
+<span id="cb74-7"><a aria-hidden="true" tabindex="-1"></a>arm_ci <span class="ot">&lt;-</span> <span class="fu">confint</span>(recap_fit,</span>
+<span id="cb74-8"><a aria-hidden="true" tabindex="-1"></a>                  <span class="st">"armTreatment"</span>)</span>
+<span id="cb74-9"><a aria-hidden="true" tabindex="-1"></a>arm_estimate <span class="ot">&lt;-</span> <span class="fu">coef</span>(recap_fit)[</span>
+<span id="cb74-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="st">"armTreatment"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1723,14 +2570,14 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a aria-hidden="true" tabindex="-1"></a>recap_diagnostics <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb65-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> recap_data<span class="sc">$</span>id,</span>
-<span id="cb65-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">fitted =</span> <span class="fu">fitted</span>(recap_fit),</span>
-<span id="cb65-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">residual =</span> <span class="fu">residuals</span>(recap_fit),</span>
-<span id="cb65-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">cook =</span> <span class="fu">cooks.distance</span>(recap_fit))</span>
-<span id="cb65-6"><a aria-hidden="true" tabindex="-1"></a>recap_diagnostics <span class="sc">|&gt;</span></span>
-<span id="cb65-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(cook)) <span class="sc">|&gt;</span></span>
-<span id="cb65-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a aria-hidden="true" tabindex="-1"></a>recap_diagnostics <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb75-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> recap_data<span class="sc">$</span>id,</span>
+<span id="cb75-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">fitted =</span> <span class="fu">fitted</span>(recap_fit),</span>
+<span id="cb75-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">residual =</span> <span class="fu">residuals</span>(recap_fit),</span>
+<span id="cb75-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">cook =</span> <span class="fu">cooks.distance</span>(recap_fit))</span>
+<span id="cb75-6"><a aria-hidden="true" tabindex="-1"></a>recap_diagnostics <span class="sc">|&gt;</span></span>
+<span id="cb75-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(cook)) <span class="sc">|&gt;</span></span>
+<span id="cb75-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="fragment">
 <div class="cell">
@@ -1768,7 +2615,7 @@ fold Control Treatment
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-51-1.png" style="width:100.0%"></p>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-68-1.png" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1778,6 +2625,44 @@ fold Control Treatment
 <div class="fragment" data-fragment-index="0">
 <p>Which IDs would you inspect first? Revisit Q–Q and influence plots from Part 1. A small residual or a good-looking plot does not prove the model is adequate.</p>
 </div>
+</section>
+<section id="fyi-the-workflow-extends-beyond-lm" class="slide level2 smaller recap">
+<h2>6. FYI: the workflow extends beyond lm()</h2>
+<div class="course-link">
+<p>Beyond the core regression lesson · Function names link to their documentation</p>
+</div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Outcome or structure</th>
+<th>Model you may encounter</th>
+<th>R entry point</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Binary outcome</td>
+<td>Logistic regression</td>
+<td><a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html"><code>glm(..., family = binomial())</code></a></td>
+</tr>
+<tr class="even">
+<td>Counts</td>
+<td>Poisson; negative binomial for some overdispersed counts</td>
+<td><a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html"><code>glm(..., family = poisson())</code></a>, <a href="https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/glm.nb.html"><code>MASS::glm.nb()</code></a></td>
+</tr>
+<tr class="odd">
+<td>Repeated or clustered continuous outcomes</td>
+<td>Linear mixed model</td>
+<td><a href="https://lme4.github.io/lme4/reference/lmer.html"><code>lme4::lmer()</code></a></td>
+</tr>
+<tr class="even">
+<td>Time to an event with censoring</td>
+<td>Cox proportional hazards model</td>
+<td><a href="https://stat.ethz.ch/R-manual/R-devel/library/survival/html/coxph.html"><code>survival::coxph()</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>FYI only:</strong> these are examples to recognize, not additional models to fit today. The question and data structure guide the choice. Check model-specific assumptions, coefficient and prediction scales, and validation units. Many reuse the formula/data interface.</p>
 </section>
 <section id="choose-evidence-for-each-question" class="slide level2 smaller recap">
 <h2>7. Choose evidence for each question</h2>
@@ -1833,16 +2718,17 @@ fold Control Treatment
 <p><a href="../../course/session11/slides.html">Session 11: functions</a> · <a href="../../course/session13/slides.html">Session 13: iteration</a> · <a href="../../course/session15/slides.html">Session 15: within-arm bootstrap</a></p>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a aria-hidden="true" tabindex="-1"></a>bootstrap_arm <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
-<span id="cb66-2"><a aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(data)), data<span class="sc">$</span>arm)</span>
-<span id="cb66-3"><a aria-hidden="true" tabindex="-1"></a>  draw <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(rows, <span class="cf">function</span>(i)</span>
-<span id="cb66-4"><a aria-hidden="true" tabindex="-1"></a>    i[<span class="fu">sample.int</span>(<span class="fu">length</span>(i), <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">TRUE</span>)]))</span>
-<span id="cb66-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(sbp_12 <span class="sc">~</span> sbp_0 <span class="sc">+</span> age <span class="sc">+</span> arm,</span>
-<span id="cb66-6"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> data[draw, ], <span class="at">na.action =</span> na.fail))[[<span class="st">"armTreatment"</span>]]</span>
-<span id="cb66-7"><a aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb66-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1615</span>)</span>
-<span id="cb66-9"><a aria-hidden="true" tabindex="-1"></a>boot_arm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">bootstrap_arm</span>(recap_data))</span>
-<span id="cb66-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(boot_arm) <span class="sc">==</span> <span class="dv">1000</span>L, <span class="fu">all</span>(<span class="fu">is.finite</span>(boot_arm)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a aria-hidden="true" tabindex="-1"></a>bootstrap_arm <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
+<span id="cb76-2"><a aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> <span class="fu">split</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(data)), data<span class="sc">$</span>arm)</span>
+<span id="cb76-3"><a aria-hidden="true" tabindex="-1"></a>  draw <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(rows, <span class="cf">function</span>(i)</span>
+<span id="cb76-4"><a aria-hidden="true" tabindex="-1"></a>    i[<span class="fu">sample.int</span>(<span class="fu">length</span>(i), <span class="fu">length</span>(i), <span class="at">replace =</span> <span class="cn">TRUE</span>)]))</span>
+<span id="cb76-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(sbp_12 <span class="sc">~</span> sbp_0 <span class="sc">+</span> age <span class="sc">+</span> arm,</span>
+<span id="cb76-6"><a aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> data[draw, ], <span class="at">na.action =</span> na.fail))[[<span class="st">"armTreatment"</span>]]</span>
+<span id="cb76-7"><a aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb76-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1615</span>)</span>
+<span id="cb76-9"><a aria-hidden="true" tabindex="-1"></a>boot_arm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">bootstrap_arm</span>(recap_data))</span>
+<span id="cb76-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(boot_arm) <span class="sc">==</span> <span class="dv">1000</span>L, <span class="fu">all</span>(<span class="fu">is.finite</span>(boot_arm)),</span>
+<span id="cb76-11"><a aria-hidden="true" tabindex="-1"></a>          <span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(boot_arm, compare_boot)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Resample <strong>whole participants within each arm</strong>, preserving their paired measurements. We adapt Session 15’s resampling unit and replace its statistic with a regression coefficient.</p>
 <p><strong>Predict:</strong> should the 1,000 estimates all equal the original coefficient?</p>
@@ -1855,13 +2741,13 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a aria-hidden="true" tabindex="-1"></a>boot_interval <span class="ot">&lt;-</span> <span class="fu">quantile</span>(</span>
-<span id="cb67-2"><a aria-hidden="true" tabindex="-1"></a>  boot_arm, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>))</span>
-<span id="cb67-3"><a aria-hidden="true" tabindex="-1"></a>intervals <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb67-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"Model"</span>, <span class="st">"Bootstrap"</span>),</span>
-<span id="cb67-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">lower =</span> <span class="fu">c</span>(arm_ci[<span class="dv">1</span>], boot_interval[<span class="dv">1</span>]),</span>
-<span id="cb67-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">upper =</span> <span class="fu">c</span>(arm_ci[<span class="dv">2</span>], boot_interval[<span class="dv">2</span>]))</span>
-<span id="cb67-7"><a aria-hidden="true" tabindex="-1"></a>intervals</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a aria-hidden="true" tabindex="-1"></a>boot_interval <span class="ot">&lt;-</span> <span class="fu">quantile</span>(</span>
+<span id="cb77-2"><a aria-hidden="true" tabindex="-1"></a>  boot_arm, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>))</span>
+<span id="cb77-3"><a aria-hidden="true" tabindex="-1"></a>intervals <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb77-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"Model"</span>, <span class="st">"Bootstrap"</span>),</span>
+<span id="cb77-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">lower =</span> <span class="fu">c</span>(arm_ci[<span class="dv">1</span>], boot_interval[<span class="dv">1</span>]),</span>
+<span id="cb77-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">upper =</span> <span class="fu">c</span>(arm_ci[<span class="dv">2</span>], boot_interval[<span class="dv">2</span>]))</span>
+<span id="cb77-7"><a aria-hidden="true" tabindex="-1"></a>intervals</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="fragment">
 <div class="cell">
@@ -1896,7 +2782,7 @@ fold Control Treatment
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-55-1.png" style="width:100.0%"></p>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-72-1.png" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1915,18 +2801,18 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Helpers defined in Part 1</span></span>
-<span id="cb68-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1651</span>)</span>
-<span id="cb68-3"><a aria-hidden="true" tabindex="-1"></a>recap_fold <span class="ot">&lt;-</span> <span class="fu">make_folds</span>(recap_data<span class="sc">$</span>arm)</span>
-<span id="cb68-4"><a aria-hidden="true" tabindex="-1"></a>recap_prediction <span class="ot">&lt;-</span> <span class="fu">cv_predict</span>(</span>
-<span id="cb68-5"><a aria-hidden="true" tabindex="-1"></a>  recap_data, recap_fold)</span>
-<span id="cb68-6"><a aria-hidden="true" tabindex="-1"></a>recap_benchmark <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA_real_</span>,</span>
-<span id="cb68-7"><a aria-hidden="true" tabindex="-1"></a>                       <span class="fu">nrow</span>(recap_data))</span>
-<span id="cb68-8"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) {</span>
-<span id="cb68-9"><a aria-hidden="true" tabindex="-1"></a>  test <span class="ot">&lt;-</span> recap_fold <span class="sc">==</span> k</span>
-<span id="cb68-10"><a aria-hidden="true" tabindex="-1"></a>  recap_benchmark[test] <span class="ot">&lt;-</span> <span class="fu">mean</span>(</span>
-<span id="cb68-11"><a aria-hidden="true" tabindex="-1"></a>    recap_data<span class="sc">$</span>sbp_12[<span class="sc">!</span>test])</span>
-<span id="cb68-12"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Helpers defined in Part 1</span></span>
+<span id="cb78-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1651</span>)</span>
+<span id="cb78-3"><a aria-hidden="true" tabindex="-1"></a>recap_fold <span class="ot">&lt;-</span> <span class="fu">make_folds</span>(recap_data<span class="sc">$</span>arm)</span>
+<span id="cb78-4"><a aria-hidden="true" tabindex="-1"></a>recap_prediction <span class="ot">&lt;-</span> <span class="fu">cv_predict</span>(</span>
+<span id="cb78-5"><a aria-hidden="true" tabindex="-1"></a>  recap_data, recap_fold)</span>
+<span id="cb78-6"><a aria-hidden="true" tabindex="-1"></a>recap_benchmark <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA_real_</span>,</span>
+<span id="cb78-7"><a aria-hidden="true" tabindex="-1"></a>                       <span class="fu">nrow</span>(recap_data))</span>
+<span id="cb78-8"><a aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) {</span>
+<span id="cb78-9"><a aria-hidden="true" tabindex="-1"></a>  test <span class="ot">&lt;-</span> recap_fold <span class="sc">==</span> k</span>
+<span id="cb78-10"><a aria-hidden="true" tabindex="-1"></a>  recap_benchmark[test] <span class="ot">&lt;-</span> <span class="fu">mean</span>(</span>
+<span id="cb78-11"><a aria-hidden="true" tabindex="-1"></a>    recap_data<span class="sc">$</span>sbp_12[<span class="sc">!</span>test])</span>
+<span id="cb78-12"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -1934,7 +2820,7 @@ fold Control Treatment
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-57-1.png" style="width:100.0%"></p>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-74-1.png" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1953,15 +2839,15 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a aria-hidden="true" tabindex="-1"></a>recap_predictions <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb69-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> recap_data<span class="sc">$</span>id,</span>
-<span id="cb69-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">fold =</span> recap_fold,</span>
-<span id="cb69-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">observed =</span> recap_data<span class="sc">$</span>sbp_12,</span>
-<span id="cb69-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">prediction =</span> recap_prediction,</span>
-<span id="cb69-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">benchmark =</span> recap_benchmark)</span>
-<span id="cb69-7"><a aria-hidden="true" tabindex="-1"></a>recap_predictions <span class="sc">|&gt;</span></span>
-<span id="cb69-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, fold, observed, prediction) <span class="sc">|&gt;</span></span>
-<span id="cb69-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a aria-hidden="true" tabindex="-1"></a>recap_predictions <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb79-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> recap_data<span class="sc">$</span>id,</span>
+<span id="cb79-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">fold =</span> recap_fold,</span>
+<span id="cb79-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">observed =</span> recap_data<span class="sc">$</span>sbp_12,</span>
+<span id="cb79-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">prediction =</span> recap_prediction,</span>
+<span id="cb79-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">benchmark =</span> recap_benchmark)</span>
+<span id="cb79-7"><a aria-hidden="true" tabindex="-1"></a>recap_predictions <span class="sc">|&gt;</span></span>
+<span id="cb79-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, fold, observed, prediction) <span class="sc">|&gt;</span></span>
+<span id="cb79-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -2060,16 +2946,16 @@ fold Control Treatment
 <p><a href="../../course/session05/slides.html">Session 5: RDS and CSV</a> · <a href="../../course/session01/slides.html">Session 1: reproducible reports</a> · <a href="../../course/session02/slides.html">Session 2: Git</a></p>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a aria-hidden="true" tabindex="-1"></a>recap_bundle <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">data =</span> recap_data, <span class="at">model =</span> recap_fit,</span>
-<span id="cb70-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">predictions =</span> recap_predictions, <span class="at">rmse =</span> recap_scores,</span>
-<span id="cb70-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">bootstrap =</span> boot_arm, <span class="at">inputs =</span> manifest,</span>
-<span id="cb70-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">seeds =</span> <span class="fu">c</span>(<span class="at">folds =</span> <span class="dv">1651</span>, <span class="at">bootstrap =</span> <span class="dv">1615</span>), <span class="at">session =</span> <span class="fu">sessionInfo</span>())</span>
-<span id="cb70-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"output"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb70-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(recap_bundle, <span class="st">"output/course-summary-bundle.rds"</span>)</span>
-<span id="cb70-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(group_summary, <span class="st">"output/course-summary-groups.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb70-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(recap_predictions, <span class="st">"output/course-summary-predictions.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb70-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(manifest, <span class="st">"output/course-summary-inputs.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb70-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"output/course-summary-sbp.png"</span>, sbp_plot, <span class="at">width =</span> <span class="dv">7</span>, <span class="at">height =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a aria-hidden="true" tabindex="-1"></a>recap_bundle <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">data =</span> recap_data, <span class="at">model =</span> recap_fit,</span>
+<span id="cb80-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">predictions =</span> recap_predictions, <span class="at">rmse =</span> recap_scores,</span>
+<span id="cb80-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">bootstrap =</span> boot_arm, <span class="at">inputs =</span> manifest,</span>
+<span id="cb80-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">seeds =</span> <span class="fu">c</span>(<span class="at">folds =</span> <span class="dv">1651</span>, <span class="at">bootstrap =</span> <span class="dv">1615</span>), <span class="at">session =</span> <span class="fu">sessionInfo</span>())</span>
+<span id="cb80-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"output"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb80-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(recap_bundle, <span class="st">"output/course-summary-bundle.rds"</span>)</span>
+<span id="cb80-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(group_summary, <span class="st">"output/course-summary-groups.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb80-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(recap_predictions, <span class="st">"output/course-summary-predictions.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb80-9"><a aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(manifest, <span class="st">"output/course-summary-inputs.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb80-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"output/course-summary-sbp.png"</span>, sbp_plot, <span class="at">width =</span> <span class="dv">7</span>, <span class="at">height =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Keep input and code versions, exclusions, seeds, and the environment with the results. Use a project README to name the input folder, entry-point report, and expected outputs.</p>
 </section>
@@ -2081,16 +2967,16 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a aria-hidden="true" tabindex="-1"></a>restored <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
-<span id="cb71-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="st">"output/course-summary-bundle.rds"</span>)</span>
-<span id="cb71-3"><a aria-hidden="true" tabindex="-1"></a>handoff_checks <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb71-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">IDs =</span> <span class="fu">identical</span>(restored<span class="sc">$</span>data<span class="sc">$</span>id,</span>
-<span id="cb71-5"><a aria-hidden="true" tabindex="-1"></a>                  recap_data<span class="sc">$</span>id),</span>
-<span id="cb71-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">predictions =</span> <span class="fu">identical</span>(</span>
-<span id="cb71-7"><a aria-hidden="true" tabindex="-1"></a>    restored<span class="sc">$</span>predictions, recap_predictions),</span>
-<span id="cb71-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">inputs =</span> <span class="fu">identical</span>(restored<span class="sc">$</span>inputs,</span>
-<span id="cb71-9"><a aria-hidden="true" tabindex="-1"></a>                     manifest))</span>
-<span id="cb71-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(handoff_checks))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a aria-hidden="true" tabindex="-1"></a>restored <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
+<span id="cb81-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="st">"output/course-summary-bundle.rds"</span>)</span>
+<span id="cb81-3"><a aria-hidden="true" tabindex="-1"></a>handoff_checks <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb81-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">IDs =</span> <span class="fu">identical</span>(restored<span class="sc">$</span>data<span class="sc">$</span>id,</span>
+<span id="cb81-5"><a aria-hidden="true" tabindex="-1"></a>                  recap_data<span class="sc">$</span>id),</span>
+<span id="cb81-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">predictions =</span> <span class="fu">identical</span>(</span>
+<span id="cb81-7"><a aria-hidden="true" tabindex="-1"></a>    restored<span class="sc">$</span>predictions, recap_predictions),</span>
+<span id="cb81-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">inputs =</span> <span class="fu">identical</span>(restored<span class="sc">$</span>inputs,</span>
+<span id="cb81-9"><a aria-hidden="true" tabindex="-1"></a>                     manifest))</span>
+<span id="cb81-10"><a aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(handoff_checks))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
@@ -2167,16 +3053,16 @@ fold Control Treatment
 </thead>
 <tbody>
 <tr class="odd">
-<td>1–2: reports and version control</td>
-<td>Rendered answer, source, and documented code revision</td>
+<td>0–2: projects, reports, and Git</td>
+<td>Saved source, clean-session rendering, and reviewed changes</td>
 </tr>
 <tr class="even">
 <td>3–5: objects, tables, imports</td>
 <td>Types, missingness checks, row inventory, and MD5 manifest</td>
 </tr>
 <tr class="odd">
-<td>6–7: manipulation, joins, reshaping</td>
-<td>Group counts, matched IDs, 80 wide / 160 long rows</td>
+<td>6–7: derive, match, join, reshape</td>
+<td>New variables, regex checks, matched IDs, 80 wide / 160 long rows</td>
 </tr>
 <tr class="even">
 <td>8: visualization</td>
@@ -2184,7 +3070,7 @@ fold Control Treatment
 </tr>
 <tr class="odd">
 <td>11–13: functions, debugging, iteration</td>
-<td>Reusable checks, resampling function, CV loop</td>
+<td>apply-family summaries, reusable checks, resampling, and CV</td>
 </tr>
 <tr class="even">
 <td>14–16: simulation, resampling, modeling</td>
@@ -2349,15 +3235,15 @@ fold Control Treatment
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative mini-table, not study data</span></span>
-<span id="cb73-2"><a aria-hidden="true" tabindex="-1"></a>expected <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
-<span id="cb73-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>), <span class="at">visit_week =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">12</span>))</span>
-<span id="cb73-4"><a aria-hidden="true" tabindex="-1"></a>received <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb73-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>),</span>
-<span id="cb73-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">visit_week =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">4</span>),</span>
-<span id="cb73-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">sbp =</span> <span class="fu">c</span>(<span class="dv">140</span>, <span class="cn">NA</span>, <span class="dv">135</span>))</span>
-<span id="cb73-8"><a aria-hidden="true" tabindex="-1"></a>absent <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(expected, received,</span>
-<span id="cb73-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"visit_week"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative mini-table, not study data</span></span>
+<span id="cb83-2"><a aria-hidden="true" tabindex="-1"></a>expected <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
+<span id="cb83-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>), <span class="at">visit_week =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">12</span>))</span>
+<span id="cb83-4"><a aria-hidden="true" tabindex="-1"></a>received <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb83-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">id =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>),</span>
+<span id="cb83-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">visit_week =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">4</span>),</span>
+<span id="cb83-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">sbp =</span> <span class="fu">c</span>(<span class="dv">140</span>, <span class="cn">NA</span>, <span class="dv">135</span>))</span>
+<span id="cb83-8"><a aria-hidden="true" tabindex="-1"></a>absent <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(expected, received,</span>
+<span id="cb83-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"visit_week"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment" data-fragment-index="0">
